@@ -1,35 +1,129 @@
 # String Manipulation
-# Demonstrates string operations in YMX
+# Demonstrates string operations and template interpolation in YMX
 
-# String utilities
+_use: components
+
+# Sample strings for demonstrations
 strings:
   text: "Hello, YMX World!"
   words: "apple,banana,cherry,date"
   spaced: "  hello world  "
   mixed: "HeLLo WoRLD"
 
-# String operations
+# String operations results
 operations:
-  upper: "\${upper(strings.text)}"
-  lower: "\${lower(strings.text)}"
-  trim: "\${trim(strings.spaced)}"
-  split: "\${split(strings.words, ',')}"
-  join: "\${join(operations.split, ' | ')}"
-  length: "\${strings.text.length}"
-  slice: "\${strings.text.slice(7, 10)}"
-  replace: "\${strings.text.replace('World', 'YMX')}"
-  starts: "\${strings.text.startsWith('Hello')}"
-  ends: "\${strings.text.endsWith('!')}"
-  includes: "\${strings.text.includes('YMX')}"
+  upper: "${upper(strings.text)}"
+  lower: "${lower(strings.text)}"
+  trim: "${trim(strings.spaced)}"
+  split: "${split(strings.words, ',')}"
+  join: "${join(operations.split, ' | ')}"
+  length: "${strings.text.length}"
+  slice: "${strings.text.slice(7, 10)}"
+  replace: "${strings.text.replace('World', 'YMX')}"
+  starts: "${strings.text.startsWith('Hello')}"
+  ends: "${strings.text.endsWith('!')}"
+  includes: "${strings.text.includes('YMX')}"
 
 # Template interpolation
 templates:
   name: "YMX"
   version: "1.0"
-  template: "\${upper(strings.text)} - v\${version}"
-  formatted: "Welcome to \${upper(\${name})} v\${version}!"
+  template: "${upper(strings.text)} - v${version}"
+  formatted: "Welcome to ${upper(${name})} v${version}!"
 
-# Main component
+# Table rows for string operations
+stringOpsRows:
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "upper()"
+      result: "${operations.upper}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "lower()"
+      result: "${operations.lower}"
+  - tr:
+      input: "  hello world  "
+      operation: "trim()"
+      result: "${operations.trim}"
+  - tr:
+      input: "apple,banana,cherry,date"
+      operation: "split(',')"
+      result: "${operations.split}"
+  - tr:
+      input: "[array from split]"
+      operation: "join(' | ')"
+      result: "${operations.join}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "length"
+      result: "${operations.length}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "slice(7, 10)"
+      result: "${operations.slice}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "replace('World', 'YMX')"
+      result: "${operations.replace}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "startsWith('Hello')"
+      result: "${operations.starts}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "endsWith('!')"
+      result: "${operations.ends}"
+  - tr:
+      input: "Hello, YMX World!"
+      operation: "includes('YMX')"
+      result: "${operations.includes}"
+
+# Section content
+stringOpsContent:
+  from: div
+  children:
+    - table:
+        rows: "${stringOpsRows}"
+    - codeBlock:
+        code: |
+          # String Operations
+          text = "Hello, YMX World!"
+          words = "apple,banana,cherry,date"
+          spaced = "  hello world  "
+          
+          upper(text)      # ${operations.upper}
+          lower(text)      # ${operations.lower}
+          trim(spaced)     # ${operations.trim}
+          split(words, ',')# ${operations.split}
+          join(split, '|') # ${operations.join}
+          text.length      # ${operations.length}
+          text.slice(7,10) # ${operations.slice}
+          text.replace(...)# ${operations.replace}
+          text.startsWith()# ${operations.starts}
+          text.endsWith()  # ${operations.ends}
+          text.includes()  # ${operations.includes}
+
+templateContent:
+  from: div
+  children:
+    - card:
+        title: "Template Interpolation"
+        content: |
+          Template: ${templates.template}
+          Formatted: ${templates.formatted}
+    - codeBlock:
+        code: |
+          # Template Interpolation
+          name = "YMX"
+          version = "1.0"
+          
+          upper(name) + " v" + version
+          # ${templates.template}
+          
+          "Welcome to " + upper(${name}) + " v" + version + "!"
+          # ${templates.formatted}
+
+# Main entry point
 main:
   from: div
   class: "container"
@@ -39,107 +133,10 @@ main:
     - from: p
       children: "String operations and template interpolation in YMX"
     
-    - from: h2
-      children: "Original Strings"
-    - from: div
-      class: "grid"
-      children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Original"
-            - from: p
-              children: "\${strings.text}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Words"
-            - from: p
-              children: "\${strings.words}"
+    - section:
+        title: "String Operations"
+        content: "${stringOpsContent}"
     
-    - from: h2
-      children: "String Operations"
-    - from: div
-      class: "grid"
-      children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Uppercase"
-            - from: p
-              children: "\${operations.upper}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Lowercase"
-            - from: p
-              children: "\${operations.lower}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Trim"
-            - from: p
-              children: "\${operations.trim}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Length"
-            - from: p
-              children: "\${operations.length}"
-    
-    - from: h2
-      children: "Split & Join"
-    - from: div
-      class: "card"
-      children:
-        - from: h3
-          children: "Split by comma"
-        - from: p
-          children: "\${operations.split}"
-        - from: h3
-          children: "Joined with ' | '"
-        - from: p
-          children: "\${operations.join}"
-    
-    - from: h2
-      children: "Template Interpolation"
-    - from: div
-      class: "card"
-      children:
-        - from: p
-          children: "Template: \${templates.template}"
-        - from: p
-          children: "Formatted: \${templates.formatted}"
-    
-    - from: h2
-      children: "String Checks"
-    - from: div
-      class: "grid"
-      children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Starts with 'Hello'"
-            - from: p
-              children: "\${operations.starts}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Ends with '!'"
-            - from: p
-              children: "\${operations.ends}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Includes 'YMX'"
-            - from: p
-              children: "\${operations.includes}"
+    - section:
+        title: "Template Interpolation"
+        content: "${templateContent}"

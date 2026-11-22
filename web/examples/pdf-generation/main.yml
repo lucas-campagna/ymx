@@ -1,370 +1,576 @@
 # PDF Generation with Header and Footer
 # Demonstrates PDF generation with custom headers and footers using ironpress
 
-# Page template with header/footer
-pageTemplate:
-  from: html
-  lang: "en"
-  children:
-    - from: head
-      children:
-        - from: meta
-          charset: "UTF-8"
-        - from: meta
-          name: "viewport"
-          content: "width=device-width, initial-scale=1.0"
-        - from: title
-          children: "{{title || 'Document'}}"
-        - from: style
-          children: |
-            @page {
-              margin: 2cm 1.5cm 2cm 1.5cm;
-              @top-center {
-                content: element(header);
-                font-size: 10px;
-                color: #666;
-                border-bottom: 1px solid #ddd;
-                padding-bottom: 5px;
-              }
-              @bottom-center {
-                content: element(footer);
-                font-size: 10px;
-                color: #666;
-                border-top: 1px solid #ddd;
-                padding-top: 5px;
-              }
-            }
-            .header {
-              position: running(header);
-              display: flex;
-              justify-content: space-between;
-              padding: 10px 0;
-              font-size: 10px;
-              color: #666;
-              border-bottom: 1px solid #ddd;
-            }
-            .footer {
-              position: running(footer);
-              display: flex;
-              justify-content: space-between;
-              padding: 10px 0;
-              font-size: 10px;
-              color: #666;
-              border-top: 1px solid #ddd;
-            }
-            .page-number::after {
-              content: counter(page);
-            }
-            .page-count::after {
-              content: counter(pages);
-            }
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-              line-height: 1.6;
-              color: #333;
-            }
-            .container {
-              max-width: 800px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            h1, h2, h3 {
-              color: #2c3e50;
-              margin-top: 1.5em;
-            }
-            .card {
-              border: 1px solid #e0e0e0;
-              border-radius: 8px;
-              padding: 20px;
-              margin: 20px 0;
-              background: #fafafa;
-            }
-            .card-header {
-              font-weight: bold;
-              font-size: 1.2em;
-              margin-bottom: 10px;
-              padding-bottom: 10px;
-              border-bottom: 1px solid #eee;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin: 20px 0;
-            }
-            th, td {
-              border: 1px solid #ddd;
-              padding: 12px;
-              text-align: left;
-            }
-            th {
-              background: #f5f5f5;
-              font-weight: 600;
-            }
-            .badge {
-              display: inline-block;
-              padding: 4px 8px;
-              border-radius: 4px;
-              font-size: 0.85em;
-              font-weight: 500;
-            }
-            .badge-success { background: #d4edda; color: #155724; }
-            .badge-warning { background: #fff3cd; color: #856404; }
-            .badge-danger { background: #f8d7da; color: #721c24; }
-            .badge-info { background: #d1ecf1; color: #0c5460; }
-            .page-break { page-break-before: always; }
-            .no-break { page-break-inside: avoid; }
-            .header-logo {
-              font-size: 18px;
-              font-weight: bold;
-              color: #2c3e50;
-            }
-            .header-title {
-              font-size: 14px;
-              color: #666;
-            }
-    - from: body
-      children:
-        - from: div
-          class: "header"
-          children:
-            - from: div
-              class: "header-logo"
-              children: "{{companyName || 'YMX Corp'}}"
-            - from: div
-              class: "header-title"
-              children: "{{documentTitle || 'Document'}}"
-        - from: div
-          class: "footer"
-          children:
-            - from: span
-              children: "Confidential"
-            - from: span
-              children: "Page "
-            - from: span
-              class: "page-number"
-            - from: span
-              children: " of "
-            - from: span
-              class: "page-count"
-            - from: span
-              children: "{{date || ''}}"
-        - from: div
-          class: "container"
-          children: "{{content}}"
+_use: components
 
-# Report components
-reportHeader:
+# Document metadata
+docTitle: "YMX PDF Generation Guide"
+docSubtitle: "Creating Professional Documents with YMX and ironpress"
+docAuthor: "YMX Team"
+docDate: "November 2024"
+
+# Header/Footer
+headerText: "YMX PDF Generation Guide"
+footerText: "Confidential"
+
+# Table of Contents Items
+tocItems:
+  - tocItem:
+      title: "1. Introduction"
+      page: "3"
+  - tocItem:
+      title: "2. Getting Started"
+      page: "4"
+  - tocItem:
+      title: "3. Page Templates"
+      page: "5"
+  - tocItem:
+      title: "4. Headers and Footers"
+      page: "7"
+  - tocItem:
+      title: "5. Advanced Layouts"
+      page: "9"
+  - tocItem:
+      title: "6. Tables and Data"
+      page: "11"
+  - tocItem:
+      title: "A. Appendix"
+      page: "13"
+
+# Chapter 1 Content
+chapter1Content:
   from: div
-  class: "report-header"
   children:
-    - from: h1
-      children: "{{title}}"
-    - from: p
-      class: "subtitle"
-      children: "{{subtitle}}"
-    - from: div
-      class: "meta"
-      children:
-        - from: span
-          children: "Generated: {{date}}"
-        - from: span
-          children: "By: {{author}}"
-        - from: span
-          children: "Version: {{version}}"
+    - paragraph:
+        children: "Welcome to the YMX PDF Generation Guide. This document demonstrates how to create professional PDF documents using YMX templates and the ironpress PDF engine. YMX provides a powerful, declarative approach to document generation that separates content from presentation."
+    - paragraph:
+        children: "With YMX, you define your document structure using reusable components, and the ironpress engine handles the complex task of converting HTML/CSS to high-quality PDF output. This approach offers several advantages over traditional PDF generation methods."
+    - subsection:
+        title: "Why YMX for PDF Generation?"
+        content:
+          - paragraph:
+              children: "YMX brings the power of component-based architecture to document generation. Instead of writing imperative code to position elements on a page, you declare your document structure using reusable components that can be composed and reused across different documents."
+          - list:
+              items:
+                - listItem:
+                    children: "Declarative syntax - describe what you want, not how to build it"
+                - listItem:
+                    children: "Component reuse - define once, use everywhere"
+                - listItem:
+                    children: "Separation of concerns - content, structure, and styling are independent"
+                - listItem:
+                    children: "Template inheritance - extend and customize base templates"
+                - listItem:
+                    children: "Dynamic content - interpolate data directly into templates"
+    - subsection:
+        title: "Key Features"
+        content:
+          - paragraph:
+              children: "The YMX PDF generation system supports:"
+          - list:
+              items:
+                - listItem:
+                    children: "Custom page sizes and margins"
+                - listItem:
+                    children: "Running headers and footers with dynamic content"
+                - listItem:
+                    children: "Automatic table of contents generation"
+                - listItem:
+                    children: "Page breaks and pagination control"
+                - listItem:
+                    children: "Complex layouts with CSS Grid and Flexbox"
+                - listItem:
+                    children: "Tables with automatic column sizing"
+                - listItem:
+                    children: "Code blocks with syntax highlighting"
+                - listItem:
+                    children: "Cross-references and internal links"
 
-reportSection:
+# Chapter 2 Content
+chapter2Content:
   from: div
-  class: "report-section"
   children:
-    - from: h2
-      children: "{{title}}"
-    - from: p
-      children: "{{description}}"
-    - from: div
-      class: "content"
-      children: "{{content}}"
-
-dataTable:
-  from: table
-  class: "data-table"
-  children:
-    - from: thead
-      children:
-        - from: tr
-          children:
-            $map(headers, h => th(h))
-    - from: tbody
-      children:
-        $map(rows, row => tr(cells: $map(row, cell => td(cell))))
-
-# Invoice template
-invoice:
-  from: html
-  lang: "en"
-  children:
-    - from: head
-      children:
-        - from: meta
-          charset: "UTF-8"
-        - from: title
-          children: "Invoice #{{invoiceNumber}}"
-        - from: style
-          children: |
-            @page { margin: 2cm; @top-center { content: element(header); } @bottom-center { content: element(footer); } }
-            .header { position: running(header); display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid #2c3e50; }
-            .footer { position: running(footer); text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding: 10px 0; }
-            .company { font-size: 24px; font-weight: bold; color: #2c3e50; }
-            .invoice-title { font-size: 28px; font-weight: bold; color: #e74c3c; text-align: right; }
-            .details { display: flex; justify-content: space-between; margin: 30px 0; }
-            .detail-box { background: #f8f9fa; padding: 15px; border-radius: 8px; min-width: 200px; }
-            .detail-label { font-size: 12px; color: #666; text-transform: uppercase; }
-            .detail-value { font-weight: bold; margin-top: 4px; }
-            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-            th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-            th { background: #2c3e50; color: white; }
-            .totals { text-align: right; margin-top: 20px; }
-            .total-row { display: flex; justify-content: space-between; padding: 8px 0; }
-            .total-final { font-size: 1.2em; font-weight: bold; border-top: 2px solid #2c3e50; padding-top: 12px; }
-    - from: body
-      children:
-        - from: div
-          class: "header"
-          children:
-            - from: div
-              class: "company"
-              children: "{{companyName}}"
-            - from: div
-              class: "invoice-title"
-              children: "INVOICE #{{invoiceNumber}}"
-        - from: div
-          class: "details"
-          children:
-            - from: div
-              class: "detail-box"
-              children:
-                - from: div
-                  class: "detail-label"
-                  children: "Bill To"
-                - from: div
-                  class: "detail-value"
-                  children: "{{clientName}}"
-                - from: div
-                  children: "{{clientAddress}}"
-            - from: div
-              class: "detail-box"
-              children:
-                - from: div
-                  class: "detail-label"
-                  children: "Invoice Date"
-                - from: div
-                  class: "detail-value"
-                  children: "{{invoiceDate}}"
-            - from: div
-              class: "detail-box"
-              children:
-                - from: div
-                  class: "detail-label"
-                  children: "Due Date"
-                - from: div
-                  class: "detail-value"
-                  children: "{{dueDate}}"
-        - from: table
-          children:
-            - from: thead
-              children:
-                - from: tr
+    - paragraph:
+        children: "Getting started with YMX PDF generation is straightforward. You'll need a YMX project with the ironpress feature enabled, and a basic understanding of YMX components and templates."
+    - subsection:
+        title: "Basic Document Structure"
+        content:
+          - paragraph:
+              children: "Every YMX PDF document starts with a page template that defines the overall structure, including the HTML document structure, CSS styles for @page rules, and the header/footer elements."
+          - codeBlock:
+              code: |
+                pageTemplate:
+                  from: html
+                  lang: "en"
                   children:
-                    - from: th
-                      children: "Description"
-                    - from: th
-                      style: "text-align: right;"
-                      children: "Qty"
-                    - from: th
-                      style: "text-align: right;"
-                      children: "Unit Price"
-                    - from: th
-                      style: "text-align: right;"
-                      children: "Total"
-            - from: tbody
-              children:
-                $map(items, item => tr(
-                  td(item.description),
-                  td(style: "text-align: right;", item.quantity),
-                  td(style: "text-align: right;", item.unitPrice),
-                  td(style: "text-align: right;", item.total)
-                ))
-        - from: div
-          class: "totals"
-          children:
-            - from: div
-              class: "total-row"
-              children:
-                - from: span
-                  children: "Subtotal"
-                - from: span
-                  children: "\${subtotal}"
-            - from: div
-              class: "total-row"
-              children:
-                - from: span
-                  children: "Tax (\${taxRate}%)"
-                - from: span
-                  children: "\${tax}"
-            - from: div
-              class: "total-row total-final"
-              children:
-                - from: span
-                  children: "Total"
-                - from: span
-                  children: "\${total}"
-        - from: div
-          class: "footer"
-          children: "Page {{page}} of {{pages}} - Thank you for your business!"
+                    - from: head
+                      children:
+                        - from: style
+                          children: |
+                            @page {
+                              margin: 2cm 1.5cm;
+                              @top-center {
+                                content: element(header);
+                              }
+                              @bottom-center {
+                                content: element(footer);
+                              }
+                            }
+                    - from: body
+                      children:
+                        - from: div
+                          class: "header"
+                          children: "Document Title"
+                        - from: div
+                          class: "footer"
+                          children: "Page ${pageNumber}"
+                        - children: "${bodyContent}"
+    - subsection:
+        title: "Creating Your First PDF"
+        content:
+          - paragraph:
+              children: "To generate a PDF, you define your content using YMX components and then call the asPdf() method on the rendered result. The ironpress engine handles the conversion from HTML to PDF."
+          - codeBlock:
+              code: |
+                # Define content
+                main:
+                  from: pageTemplate
+                    title: "My Document"
+                    bodyContent:
+                      - chapter:
+                          title: "Introduction"
+                          content:
+                            - paragraph:
+                                children: "Hello, PDF world!"
+                
+                # Generate PDF
+                # In JavaScript:
+                # const result = ymx.parse_map(files);
+                # const component = result.__get__('main');
+                # const pdf = component().asPdf();
 
-# Main component - PDF Generation Demo
-main:
+# Chapter 3 Content
+chapter3Content:
   from: div
-  class: "container"
   children:
-    - from: h1
-      children: "PDF Generation with Headers & Footers"
-    - from: p
-      children: "Generate professional PDFs with custom headers, footers, and page layouts using ironpress"
-    
-    - from: h2
-      children: "Document with Header/Footer"
-    - from: p
-      children: "This example demonstrates a document template with running headers and footers using CSS @page rules."
-    
-    - from: h2
-      children: "Invoice Template"
-    - from: p
-      children: "Professional invoice template with company details, line items, and totals."
-    
-    - from: h2
-      children: "Report Template"
-    - from: p
-      children: "Professional report template with header, sections, and data tables."
-    
-    - from: div
-      class: "card"
-      children:
-        - from: h3
-          children: "How to Generate PDF"
-        - from: ol
-          children:
-            - from: li
-              children: "Select 'PDF' from the view dropdown"
-            - from: li
-              children: "Click 'Download' to save as PDF"
-            - from: li
-              children: "Or use the ironpress API programmatically"
-        - from: pre
-          children: |
-            // Programmatic PDF generation
-            const ymx = new Ymx();
-            ymx.parse(yamlContent);
-            const mainFn = ymx.__get__('main');
-            const result = mainFn();
-            const pdfBytes = result.asPdf();
-            // Save or display pdfBytes
+    - paragraph:
+        children: "Page templates are the foundation of YMX PDF generation. They define the overall document structure, including page dimensions, margins, headers, footers, and the CSS styles that control the PDF output."
+    - subsection:
+        title: "Page Size and Margins"
+        content:
+          - paragraph:
+              children: "Control page dimensions using CSS @page rules. Standard sizes like A4, Letter, and Legal are supported, as well as custom dimensions."
+          - codeBlock:
+              code: |
+                @page {
+                  size: A4;           /* or: 210mm 297mm, letter, legal */
+                  margin: 2cm 2.5cm;  /* top/bottom left/right */
+                  margin-top: 3cm;    /* override specific margins */
+                  margin-bottom: 2cm;
+                }
+    - subsection:
+        title: "Multiple Page Templates"
+        content:
+          - paragraph:
+              children: "You can define different page templates for different sections of your document. For example, a cover page template without headers/footers, a table of contents template, and a standard chapter template."
+          - codeBlock:
+              code: |
+                coverTemplate:
+                  from: html
+                  children:
+                    - from: head
+                      children:
+                        - from: style
+                          children: |
+                            @page { margin: 0; @top-center {} @bottom-center {} }
+                            .cover { height: 100vh; display: flex; ... }
+                    - from: body
+                      children:
+                        - from: div
+                          class: "cover"
+                          children: "${content}"
+
+                chapterTemplate:
+                  from: html
+                  children:
+                    - from: head
+                      children:
+                        - from: style
+                          children: |
+                            @page { margin: 2cm; @top-center { content: element(header) } }
+                    - from: body
+                      children:
+                        - from: div
+                          class: "header"
+                          children: "Chapter Title"
+                        - children: "${content}"
+
+# Chapter 4 Content
+chapter4Content:
+  from: div
+  children:
+    - paragraph:
+        children: "Headers and footers in YMX PDF generation use CSS running elements. This allows you to define header/footer content once and have it automatically appear on every page (or specific pages) with dynamic content like page numbers, chapter titles, and dates."
+    - subsection:
+        title: "Basic Header/Footer"
+        content:
+          - paragraph:
+              children: "Define running elements in your CSS and reference them in @page rules."
+          - codeBlock:
+              code: |
+                @page {
+                  @top-left {
+                    content: element(header-left);
+                    font-size: 10px;
+                    color: #666;
+                  }
+                  @top-center {
+                    content: element(header-center);
+                    font-size: 10px;
+                    color: #666;
+                  }
+                  @top-right {
+                    content: element(header-right);
+                    font-size: 10px;
+                    color: #666;
+                  }
+                  @bottom-left {
+                    content: element(footer-left);
+                  }
+                  @bottom-center {
+                    content: element(footer-center);
+                  }
+                  @bottom-right {
+                    content: element(footer-right);
+                  }
+                }
+                
+                .header-left { position: running(header-left); }
+                .header-center { position: running(header-center); }
+                .header-right { position: running(header-right); }
+                .footer-left { position: running(footer-left); }
+                .footer-center { position: running(footer-center); }
+                .footer-right { position: running(footer-right); }
+    - subsection:
+        title: "Dynamic Content in Headers/Footers"
+        content:
+          - paragraph:
+              children: "Use YMX interpolation to inject dynamic content like chapter titles, section names, or page numbers."
+          - codeBlock:
+              code: |
+                headerContent:
+                  from: div
+                  class: "header-center"
+                  children: "${chapterTitle || 'Document Title'}"
+                
+                footerContent:
+                  from: div
+                  class: "footer-center"
+                  children: "Page ${pageNumber} of ${totalPages} | ${docTitle}"
+    - subsection:
+        title: "Different Headers for Odd/Even Pages"
+        content:
+          - paragraph:
+              children: "For book-style layouts, you can define different headers for left (even) and right (odd) pages."
+          - codeBlock:
+              code: |
+                @page :left {
+                  @top-left { content: element(header-left); }
+                  @top-right { content: element(header-chapter); }
+                }
+                @page :right {
+                  @top-left { content: element(header-book); }
+                  @top-right { content: element(header-right); }
+                }
+                @page :first {
+                  @top-center { content: none; }
+                  @bottom-center { content: none; }
+                }
+
+# Chapter 5 Content
+chapter5Content:
+  from: div
+  children:
+    - paragraph:
+        children: "Advanced layouts combine CSS Grid, Flexbox, and multi-column layouts to create sophisticated document designs. YMX's component system makes it easy to compose complex layouts from simple building blocks."
+    - subsection:
+        title: "Multi-column Layouts"
+        content:
+          - paragraph:
+              children: "Use CSS columns for newspaper-style layouts that flow content across multiple columns."
+          - codeBlock:
+              code: |
+                .multi-column {
+                  column-count: 2;
+                  column-gap: 2rem;
+                  column-rule: 1px solid #ddd;
+                }
+                
+                .multi-column h2 {
+                  column-span: all;  /* Headings span all columns */
+                }
+    - subsection:
+        title: "Grid-based Layouts"
+        content:
+          - paragraph:
+              children: "CSS Grid provides precise control over complex page layouts, perfect for forms, dashboards, and structured documents."
+          - codeBlock:
+              code: |
+                .form-grid {
+                  display: grid;
+                  grid-template-columns: 1fr 2fr;
+                  gap: 1rem;
+                  align-items: start;
+                }
+                
+                .label { font-weight: bold; }
+                .field { /* input styling */ }
+    - subsection:
+        title: "Flexbox for Component Alignment"
+        content:
+          - paragraph:
+              children: "Flexbox excels at aligning items within components, such as centering content in cards or distributing space in headers."
+          - codeBlock:
+              code: |
+                .card {
+                  display: flex;
+                  flex-direction: column;
+                }
+                
+                .card-header {
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                }
+                
+                .card-body {
+                  flex: 1;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                }
+
+# Chapter 6 Content
+chapter6Content:
+  from: div
+  children:
+    - paragraph:
+        children: "Tables are essential for presenting structured data in documents. YMX provides table components that generate clean, accessible HTML tables, and ironpress renders them beautifully in PDF output."
+    - subsection:
+        title: "Basic Data Table"
+        content:
+          - paragraph:
+              children: "Create tables with headers, rows, and automatic styling."
+          - dataTable:
+              headers:
+                - tr:
+                    cells:
+                      - th:
+                          label: "Product"
+                      - th:
+                          label: "Category"
+                      - th:
+                          label: "Price"
+                      - th:
+                          label: "Stock"
+              rows:
+                - tr:
+                    cells:
+                      - td:
+                          value: "Laptop Pro 15"
+                      - td:
+                          value: "Electronics"
+                      - td:
+                          value: "$1,299"
+                      - td:
+                          value: "In Stock"
+                - tr:
+                    cells:
+                      - td:
+                          value: "Wireless Mouse"
+                      - td:
+                          value: "Accessories"
+                      - td:
+                          value: "$49"
+                      - td:
+                          value: "Low Stock"
+                - tr:
+                    cells:
+                      - td:
+                          value: "USB-C Hub"
+                      - td:
+                          value: "Accessories"
+                      - td:
+                          value: "$79"
+                      - td:
+                          value: "In Stock"
+                - tr:
+                    cells:
+                      - td:
+                          value: "Monitor 27\""
+                      - td:
+                          value: "Electronics"
+                      - td:
+                          value: "$349"
+                      - td:
+                          value: "Out of Stock"
+    - subsection:
+        title: "Styled Tables"
+        content:
+          - paragraph:
+              children: "Apply custom styling for alternating rows, highlighted cells, and responsive layouts."
+          - codeBlock:
+              code: |
+                .data-table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  font-size: 12px;
+                }
+                .data-table th {
+                  background: #f5f5f5;
+                  font-weight: 600;
+                  text-align: left;
+                }
+                .data-table tr:nth-child(even) {
+                  background: #fafafa;
+                }
+                .data-table td.status-in-stock {
+                  color: #2e7d32;
+                  font-weight: 500;
+                }
+                .data-table td.status-out {
+                  color: #c62828;
+                }
+
+# Appendix Content
+appendixContent:
+  from: div
+  children:
+    - paragraph:
+        children: "This appendix contains additional reference material for YMX PDF generation."
+    - subsection:
+        title: "CSS @page Properties Reference"
+        content:
+          - paragraph:
+              children: "Complete list of supported @page CSS properties for PDF output."
+          - dataTable:
+              headers:
+                - tr:
+                    cells:
+                      - th:
+                          label: "Property"
+                      - th:
+                          label: "Description"
+                      - th:
+                          label: "Values"
+              rows:
+                - tr:
+                    cells:
+                      - td:
+                          value: "size"
+                      - td:
+                          value: "Page size"
+                      - td:
+                          value: "A4, A3, Letter, Legal, auto, <width> <height>"
+                - tr:
+                    cells:
+                      - td:
+                          value: "margin"
+                      - td:
+                          value: "Page margins"
+                      - td:
+                          value: "<length> {1,4}"
+                - tr:
+                    cells:
+                      - td:
+                          value: "marks"
+                      - td:
+                          value: "Crop/registration marks"
+                      - td:
+                          value: "crop, cross, none"
+                - tr:
+                    cells:
+                      - td:
+                          value: "bleed"
+                      - td:
+                          value: "Bleed area"
+                      - td:
+                          value: "<length>"
+    - subsection:
+        title: "Supported CSS Properties"
+        content:
+          - paragraph:
+              children: "ironpress supports a comprehensive subset of CSS for PDF rendering."
+          - list:
+              items:
+                - listItem:
+                    children: "Typography: font-family, font-size, font-weight, line-height, text-align, color"
+                - listItem:
+                    children: "Layout: display (block, flex, grid), position, float, clear"
+                - listItem:
+                    children: "Box Model: margin, padding, border, width, height, box-sizing"
+                - listItem:
+                    children: "Background: background-color, background-image, background-size"
+                - listItem:
+                    children: "Tables: border-collapse, border-spacing, caption-side"
+                - listItem:
+                    children: "Page: page-break-before/after/inside, orphans, widows"
+                - listItem:
+                    children: "Flexbox: flex-direction, justify-content, align-items, flex-wrap"
+                - listItem:
+                    children: "Grid: grid-template-columns/rows, grid-gap, grid-area"
+                - listItem:
+                    children: "Columns: column-count, column-gap, column-rule, column-span"
+    - subsection:
+        title: "Best Practices"
+        content:
+          - list:
+              items:
+                - listItem:
+                    children: "Use relative units (rem, em, %) for scalable layouts"
+                - listItem:
+                    children: "Test PDF output at different page sizes"
+                - listItem:
+                    children: "Keep header/footer content concise to avoid overlap"
+                - listItem:
+                    children: "Use page-break-inside: avoid for tables and code blocks"
+                - listItem:
+                    children: "Define @page :first for cover pages without headers/footers"
+                - listItem:
+                    children: "Use CSS variables for consistent theming across templates"
+
+# Main entry point - renders as HTML for web preview, uses asPdf() for PDF
+main:
+  from: pageTemplate
+    title: "${docTitle}"
+    headerContent: "${headerContent}"
+    footerContent: "${footerContent}"
+    bodyContent:
+      - coverPage:
+          title: "${docTitle}"
+          subtitle: "${docSubtitle}"
+          author: "${docAuthor}"
+          date: "${docDate}"
+      - tableOfContents:
+          items: "${tocItems}"
+      - chapter:
+          title: "1. Introduction"
+          content: "${chapter1Content}"
+      - chapter:
+          title: "2. Getting Started"
+          content: "${chapter2Content}"
+      - chapter:
+          title: "3. Page Templates"
+          content: "${chapter3Content}"
+      - chapter:
+          title: "4. Headers and Footers"
+          content: "${chapter4Content}"
+      - chapter:
+          title: "5. Advanced Layouts"
+          content: "${chapter5Content}"
+      - chapter:
+          title: "6. Tables and Data"
+          content: "${chapter6Content}"
+      - chapter:
+          title: "A. Appendix"
+          content: "${appendixContent}"

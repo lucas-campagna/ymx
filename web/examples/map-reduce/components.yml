@@ -1,0 +1,47 @@
+# Reusable HTML components for map-reduce example
+
+card:
+  from: div
+  class: "card"
+  children:
+    - from: h3
+      children: "${title}"
+    - from: p
+      children: "${content}"
+
+codeBlock:
+  from: pre
+  class: "code-block"
+  children:
+    - from: code
+      children: "${code}"
+
+section:
+  from: section
+  class: "map-reduce-section"
+  children:
+    - from: h2
+      children: "${title}"
+    - from: div
+      children: "${content}"
+
+table:
+  from: table
+  class: "data-table"
+  children:
+    - from: thead
+      children: "${thead}"
+    - from: tbody
+      children: "${tbody}"
+
+tr:
+  from: tr
+  children: "${children}"
+
+th:
+  from: th
+  children: "${children}"
+
+td:
+  from: td
+  children: "${children}"

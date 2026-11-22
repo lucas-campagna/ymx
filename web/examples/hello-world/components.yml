@@ -1,0 +1,17 @@
+# Reusable components for Hello World example
+
+# Card component
+card:
+  from: div
+  class: "card"
+  children:
+    - from: h2
+      children: "{{title}}"
+    - from: p
+      children: "{{message}}"
+
+# Button component
+button:
+  from: button
+  class: "btn btn-{{variant || 'primary'}}"
+  children: "{{label}}"

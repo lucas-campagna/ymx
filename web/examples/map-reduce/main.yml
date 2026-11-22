@@ -1,5 +1,7 @@
+_use: components
+
 # $map / $reduce
-# Demonstrates array transformation and aggregation
+# Demonstrates array transformation and aggregation using $map and $reduce.
 
 # Sample data
 data:
@@ -27,44 +29,125 @@ data:
     - name: "Book"
       price: 19
       category: "books"
-    - from: div
-      class: "card"
-      children:
-        - from: h3
-          children: "Filtered"
-        - from: p
-          children: "Filtered items"
+    - name: "Keyboard"
+      price: 79
+      category: "electronics"
+    - name: "Monitor"
+      price: 299
+      category: "electronics"
 
 # $map examples
 map_examples:
-  doubled: "\${$map(data.numbers, n => n * 2)}"
-  squared: "\${$map(data.numbers, n => n ** 2)}"
-  names: "\${$map(data.users, u => u.name)}"
-  upperNames: "\${$map(data.users, u => upper(u.name))}"
-  withBonus: "\${$map(data.users, u => merge(u, {bonus: u.score * 0.1}))}"
-  productNames: "\${$map(data.products, p => p.name)}"
-  prices: "\${$map(data.products, p => p.price)}"
-  formatted: "\${$map(data.products, p => '\${p.name}: \${p.price}')}"
+  doubled: "${$map(data.numbers, n => n * 2)}"
+  squared: "${$map(data.numbers, n => n ** 2)}"
+  names: "${$map(data.users, u => u.name)}"
+  upperNames: "${$map(data.users, u => upper(u.name))}"
+  withBonus: "${$map(data.users, u => merge(u, {bonus: u.score * 0.1}))}"
+  productNames: "${$map(data.products, p => p.name)}"
+  prices: "${$map(data.products, p => p.price)}"
+  formatted: "${$map(data.products, p => '\${p.name}: \${p.price}')}"
+  expensive: "${$map($filter(data.products, p => p.price > 100), p => p.name)}"
+  electronics: "${$map($filter(data.products, p => p.category == 'electronics'), p => p.name)}"
 
 # $reduce examples
 reduce_examples:
-  sum: "\${$reduce(data.numbers, (acc, n) => acc + n, 0)}"
-  product: "\${$reduce(data.numbers, (acc, n) => acc * n, 1)}"
-  max: "\${$reduce(data.numbers, (acc, n) => n > acc ? n : acc, data.numbers[0])}"
-  min: "\${$reduce(data.numbers, (acc, n) => n < acc ? n : acc, data.numbers[0])}"
-  totalScore: "\${$reduce(data.users, (acc, u) => acc + u.score, 0)}"
-  avgScore: "\${reduce_examples.totalScore / data.users.length}"
-  concatenated: "\${$reduce(data.users, (acc, u) => acc + ', ' + u.name, '')}"
-  totalPrice: "\${$reduce(data.products, (acc, p) => acc + p.price, 0)}"
-  categories: "\${$reduce(data.products, (acc, p) => merge(acc, {[\${p.category}]: (acc[\${p.category}] || 0) + 1}), {})}"
+  sum: "${$reduce(data.numbers, (acc, n) => acc + n, 0)}"
+  product: "${$reduce(data.numbers, (acc, n) => acc * n, 1)}"
+  maxScore: "${$reduce(data.users, (acc, u) => u.score > acc ? u.score : acc, 0)}"
+  totalPrice: "${$reduce(data.products, (acc, p) => acc + p.price, 0)}"
+  byCategory: "${$reduce(data.products, (acc, p) => merge(acc, {[\${p.category}]: (acc[\${p.category}] || 0) + 1}), {})}"
+  concatNames: "${$reduce(data.users, (acc, u) => acc + (acc == '' ? '' : ', ') + u.name, '')}"
 
-# Chaining map and reduce
+# Chained operations: $map then $reduce
 chained:
-  sumOfSquares: "\${$reduce($map(data.numbers, n => n ** 2), (acc, n) => acc + n, 0)}"
-  avgAge: "\${$reduce($map(data.users, u => u.age), (acc, a) => acc + a, 0) / data.users.length}"
-  totalElectronics: "\${$reduce($map($filter(data.products, p => p.category == 'electronics'), p => p.price), (acc, p) => acc + p, 0)}"
+  sumOfSquares: "${$reduce($map(data.numbers, n => n ** 2), (acc, n) => acc + n, 0)}"
+  avgAge: "${$reduce($map(data.users, u => u.age), (acc, a) => acc + a, 0) / data.users.length}"
+  totalElectronics: "${$reduce($map($filter(data.products, p => p.category == 'electronics'), p => p.price), (acc, p) => acc + p, 0)}"
+  maxBonus: "${$reduce($map(data.users, u => u.score * 0.1), (acc, b) => b > acc ? b : acc, 0)}"
 
-# Main component
+# Edge cases
+edge_cases:
+  reduceEmpty: "${$reduce([], (acc, n) => acc + n, 0)}"
+  reduceSingle: "${$reduce([42], (acc, n) => acc + n, 0)}"
+  mapEmpty: "${$map([], n => n * 2)}"
+  mapSingle: "${$map([7], n => n * 2)}"
+
+# Helper to build table rows
+table_row:
+  from: tr
+  children:
+    - from: td
+      children: "${label}"
+    - from: td
+      children: "${value}"
+
+# Helper to build table header row
+table_header:
+  from: tr
+  children:
+    - from: th
+      children: "${col1}"
+    - from: th
+      children: "${col2}"
+
+# Section content builders
+map_section_content:
+  children:
+    - from: codeBlock
+      code: "$map(data.numbers, n => n * 2)"
+    - from: table
+      thead: "${table_header(col1: 'Expression', col2: 'Result')}"
+      tbody:
+        - "${table_row(label: '$map(numbers, n => n * 2)', value: map_examples.doubled)}"
+        - "${table_row(label: '$map(numbers, n => n ** 2)', value: map_examples.squared)}"
+        - "${table_row(label: '$map(users, u => u.name)', value: map_examples.names)}"
+        - "${table_row(label: '$map(users, u => upper(u.name))', value: map_examples.upperNames)}"
+        - "${table_row(label: '$map(users, u => merge(u, {bonus: u.score * 0.1}))', value: map_examples.withBonus)}"
+        - "${table_row(label: '$map(products, p => p.name)', value: map_examples.productNames)}"
+        - "${table_row(label: '$map(products, p => p.price)', value: map_examples.prices)}"
+        - "${table_row(label: '$map(products, p => \"\${p.name}: \${p.price}\")', value: map_examples.formatted)}"
+        - "${table_row(label: '$map($filter(products, p => p.price > 100), p => p.name)', value: map_examples.expensive)}"
+        - "${table_row(label: '$map($filter(products, p => p.category == \"electronics\"), p => p.name)', value: map_examples.electronics)}"
+
+reduce_section_content:
+  children:
+    - from: codeBlock
+      code: "$reduce(data.numbers, (acc, n) => acc + n, 0)"
+    - from: table
+      thead: "${table_header(col1: 'Expression', col2: 'Result')}"
+      tbody:
+        - "${table_row(label: '$reduce(numbers, (acc, n) => acc + n, 0)', value: reduce_examples.sum)}"
+        - "${table_row(label: '$reduce(numbers, (acc, n) => acc * n, 1)', value: reduce_examples.product)}"
+        - "${table_row(label: '$reduce(users, (acc, u) => u.score > acc ? u.score : acc, 0)', value: reduce_examples.maxScore)}"
+        - "${table_row(label: '$reduce(products, (acc, p) => acc + p.price, 0)', value: reduce_examples.totalPrice)}"
+        - "${table_row(label: '$reduce(products, group by category)', value: reduce_examples.byCategory)}"
+        - "${table_row(label: '$reduce(users, concat names)', value: reduce_examples.concatNames)}"
+
+chained_section_content:
+  children:
+    - from: codeBlock
+      code: "$reduce($map(numbers, n => n ** 2), (acc, n) => acc + n, 0)"
+    - from: table
+      thead: "${table_header(col1: 'Expression', col2: 'Result')}"
+      tbody:
+        - "${table_row(label: '$reduce($map(numbers, n => n ** 2), sum)', value: chained.sumOfSquares)}"
+        - "${table_row(label: '$reduce($map(users, u => u.age), avg)', value: chained.avgAge)}"
+        - "${table_row(label: '$reduce($map($filter(electronics), price), sum)', value: chained.totalElectronics)}"
+        - "${table_row(label: '$reduce($map(users, bonus), max)', value: chained.maxBonus)}"
+
+edge_section_content:
+  children:
+    - from: codeBlock
+      code: "$reduce([], (acc, n) => acc + n, 0) → null"
+    - from: table
+      thead: "${table_header(col1: 'Expression', col2: 'Result')}"
+      tbody:
+        - "${table_row(label: '$reduce([], sum, 0)', value: edge_cases.reduceEmpty)}"
+        - "${table_row(label: '$reduce([42], sum, 0)', value: edge_cases.reduceSingle)}"
+        - "${table_row(label: '$map([], n => n * 2)', value: edge_cases.mapEmpty)}"
+        - "${table_row(label: '$map([7], n => n * 2)', value: edge_cases.mapSingle)}"
+
+# Main entry point
 main:
   from: div
   class: "container"
@@ -79,126 +162,28 @@ main:
     - from: div
       class: "grid"
       children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Numbers"
-            - from: pre
-              children: "\${data.numbers}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Users"
-            - from: pre
-              children: "\${data.users}"
+        - from: card
+          title: "Numbers"
+          content: "${data.numbers}"
+        - from: card
+          title: "Users"
+          content: "${data.users}"
+        - from: card
+          title: "Products"
+          content: "${data.products}"
     
-    - from: h2
-      children: "$map - Transform Arrays"
-    - from: div
-      class: "grid"
-      children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Doubled"
-            - from: pre
-              children: "\${map_examples.doubled}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Squared"
-            - from: pre
-              children: "\${map_examples.squared}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Names"
-            - from: pre
-              children: "\${map_examples.names}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "With Bonus"
-            - from: pre
-              children: "\${map_examples.withBonus}"
+    - from: section
+      title: "$map - Transform Arrays"
+      content: "${map_section_content}"
     
-    - from: h2
-      children: "$reduce - Aggregate Arrays"
-    - from: div
-      class: "grid"
-      children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Sum"
-            - from: p
-              children: "\${reduce_examples.sum}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Product"
-            - from: p
-              children: "\${reduce_examples.product}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Max"
-            - from: p
-              children: "\${reduce_examples.max}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Min"
-            - from: p
-              children: "\${reduce_examples.min}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Avg Score"
-            - from: p
-              children: "\${reduce_examples.avgScore}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Categories"
-            - from: pre
-              children: "\${reduce_examples.categories}"
+    - from: section
+      title: "$reduce - Aggregate Arrays"
+      content: "${reduce_section_content}"
     
-    - from: h2
-      children: "Chained Operations"
-    - from: div
-      class: "grid"
-      children:
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Sum of Squares"
-            - from: p
-              children: "\${chained.sumOfSquares}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Avg Age"
-            - from: p
-              children: "\${chained.avgAge}"
-        - from: div
-          class: "card"
-          children:
-            - from: h3
-              children: "Electronics Total"
-            - from: p
-              children: "\${chained.totalElectronics}"
+    - from: section
+      title: "Chained Operations ($map → $reduce)"
+      content: "${chained_section_content}"
+    
+    - from: section
+      title: "Edge Cases"
+      content: "${edge_section_content}"

@@ -1,303 +1,972 @@
-# HTML Layouts
-# Demonstrates HTML rendering with grids, cards, forms, and layouts
+_use: components
 
-# Layout components
-container:
-  from: div
-  class: "container"
-  children: "{{children}}"
-
-row:
-  from: div
-  class: "row"
-  children: "{{children}}"
-
-col:
-  from: div
-  class: "col-{{size || 12}} col-md-{{md || 6}} col-lg-{{lg || 4}}"
-  children: "{{children}}"
-
-# Page layout
-page:
-  from: div
-  class: "page"
-  children:
-    - from: header
-      class: "page-header"
-      children:
-        - from: nav
-          class: "navbar"
-          children:
-            - from: a
-              class: "navbar-brand"
-              href: "#"
-              children: "YMX App"
-            - from: ul
-              class: "nav-links"
-              children:
-                - from: li
-                  children:
-                    - from: a
-                      href: "#home"
-                      children: "Home"
-                - from: li
-                  children:
-                    - from: a
-                      href: "#features"
-                      children: "Features"
-                - from: li
-                  children:
-                    - from: a
-                      href: "#pricing"
-                      children: "Pricing"
-                - from: li
-                  children:
-                    - from: a
-                      href: "#contact"
-                      children: "Contact"
-    - from: main
-      class: "page-main"
-      children: "{{content}}"
-    - from: footer
-      class: "page-footer"
-      children:
-        - from: p
-          children: "© 2024 YMX. All rights reserved."
-
-# Hero section
-hero:
-  from: section
-  class: "hero"
-  children:
-    - from: div
-      class: "hero-content"
-      children:
-        - from: h1
-          children: "{{title}}"
-        - from: p
-          class: "hero-subtitle"
-          children: "{{subtitle}}"
-        - from: div
-          class: "hero-actions"
-          children:
-            - from: button
-              class: "btn btn-primary btn-lg"
-              children: "{{ctaText || 'Get Started' }}"
-            - from: button
-              class: "btn btn-secondary btn-lg"
-              children: "{{secondaryText || 'Learn More' }}"
-
-# Feature grid
-features:
-  from: section
-  class: "features"
-  children:
-    - from: h2
-      class: "section-title"
-      children: "{{title}}"
-    - from: p
-      class: "section-subtitle"
-      children: "{{subtitle}}"
-    - from: div
-      class: "feature-grid"
-      children: "{{features}}"
-
-featureCard:
-  from: div
-  class: "feature-card"
-  children:
-    - from: div
-      class: "feature-icon"
-      children: "{{icon}}"
-    - from: h3
-      children: "{{title}}"
-    - from: p
-      children: "{{description}}"
-
-# Pricing card
-pricingCard:
-  from: div
-  class: "pricing-card {{featured ? 'featured' : ''}}"
-  children:
-    - from: h3
-      children: "{{name}}"
-    - from: div
-      class: "price"
-      children:
-        - from: span
-          class: "amount"
-          children: "\${{{price}}}"
-        - from: span
-          class: "period"
-          children: "/{{period || 'month'}}"
-    - from: ul
-      class: "features"
-      children:
-        - from: li
-          children: "{{feature1}}"
-        - from: li
-          children: "{{feature2}}"
-        - from: li
-          children: "{{feature3}}"
-    - from: button
-      class: "btn {{featured ? 'btn-primary' : 'btn-secondary'}} btn-block"
-      children: "{{cta || 'Get Started' }}"
-
-# Form layout
-formLayout:
-  from: form
-  class: "form-layout"
-  children:
-    - from: h2
-      children: "{{title}}"
-    - from: div
-      class: "form-row"
-      children:
-        - from: div
-          class: "form-group"
-          children:
-            - from: label
-              children: "First Name"
-            - from: input
-              type: "text"
-              placeholder: "John"
-        - from: div
-          class: "form-group"
-          children:
-            - from: label
-              children: "Last Name"
-            - from: input
-              type: "text"
-              placeholder: "Doe"
-    - from: div
-      class: "form-group"
-      children:
-        - from: label
-          children: "Email"
-        - from: input
-          type: "email"
-          placeholder: "you@example.com"
-    - from: div
-      class: "form-group"
-      children:
-        - from: label
-          children: "Message"
-        - from: textarea
-          placeholder: "Your message..."
-          rows: 4
-    - from: button
-      type: "submit"
-      class: "btn btn-primary btn-block"
-      children: "Submit"
-
-# Data for features
-featureData:
-  - title: "Fast"
-    description: "Lightning fast performance with minimal overhead"
-    icon: "⚡"
-  - title: "Simple"
-    description: "Clean, intuitive API that's easy to learn"
-    icon: "✨"
-  - title: "Powerful"
-    description: "Advanced features for complex applications"
-    icon: "🚀"
-  - title: "Flexible"
-    description: "Adapt to any project structure"
-    icon: "🔧"
-  - title: "Open Source"
-    description: "Free to use and contribute"
-    icon: "📖"
-  - title: "Documented"
-    description: "Comprehensive guides and examples"
-    icon: "📚"
-
-# Pricing data
-pricingData:
-  - name: "Starter"
-    price: 0
-    period: "month"
-    feature1: "Up to 5 projects"
-    feature2: "Basic components"
-    feature3: "Community support"
-    cta: "Start Free"
-  - name: "Pro"
-    price: 29
-    period: "month"
-    feature1: "Unlimited projects"
-    feature2: "All components"
-    feature2: "Priority support"
-    feature3: "Custom components"
-    cta: "Get Started"
-    featured: true
-  - name: "Enterprise"
-    price: 99
-    period: "month"
-    feature1: "Unlimited everything"
-    feature2: "Dedicated support"
-    feature2: "Custom integrations"
-    feature3: "SLA guarantee"
-    cta: "Contact Sales"
-
-# Main layout
+# Main entry point - builds a complete example page
 main:
-  from: page
-  content:
-    - from: hero
-      title: "Build Better UIs with YMX"
-      subtitle: "Component-based, declarative, and powerful"
-      ctaText: "Get Started"
-      secondaryText: "View Examples"
-    
-    - from: features
-      title: "Why Choose YMX?"
-      subtitle: "Everything you need to build modern UIs"
-      features: "\${featureData}"
-    
-    - from: section
-      class: "pricing"
-      children:
-        - from: h2
-          class: "section-title"
-          children: "Simple Pricing"
-        - from: p
-          class: "section-subtitle"
-          children: "Choose the plan that's right for you"
-        - from: div
-          class: "pricing-grid"
+  from: pgPage
+  header:
+    - from: navbar
+      brand: "YMX Layouts"
+      brandHref: "#"
+      links:
+        - from: navItem
           children:
-            - from: pricingCard
-              name: "Starter"
-              price: 0
-              period: "month"
-              feature1: "Up to 5 projects"
-              feature2: "Basic components"
-              feature3: "Community support"
-              cta: "Start Free"
-            - from: pricingCard
-              name: "Pro"
-              price: 29
-              period: "month"
-              feature1: "Unlimited projects"
-              feature2: "All components"
-              feature3: "Priority support"
-              cta: "Get Started"
-              featured: true
-            - from: pricingCard
-              name: "Enterprise"
-              price: 99
-              period: "month"
-              feature1: "Unlimited everything"
-              feature2: "Dedicated support"
-              feature3: "Custom integrations"
-              cta: "Contact Sales"
-    
+            - from: navLink
+              href: "#hero"
+              children: "Home"
+        - from: navItem
+          children:
+            - from: navLink
+              href: "#features"
+              children: "Features"
+        - from: navItem
+          children:
+            - from: navLink
+              href: "#pricing"
+              children: "Pricing"
+        - from: navItem
+          children:
+            - from: navLink
+              href: "#contact"
+              children: "Contact"
+  main:
+    # 1. Hero Section
     - from: section
-      class: "cta-section"
+      class: "hero-section"
+      id: "hero"
       children:
-        - from: h2
-          children: "Ready to Get Started?"
-        - from: p
-          children: "Join thousands of developers building with YMX"
-        - from: button
-          class: "btn btn-primary btn-lg"
-          children: "Start Building Today"
+        - from: container
+          children:
+            - from: row
+              children:
+                - from: col
+                  size: "12"
+                  class: "text-center"
+                  children:
+                    - from: h1
+                      class: "hero-title"
+                      children: "Build Better UIs with YMX"
+                    - from: p
+                      class: "hero-subtitle lead"
+                      children: "Component-based, declarative, and powerful. Create reusable HTML layouts with ease."
+                    - from: div
+                      class: "hero-actions mt-4"
+                      children:
+                        - from: btnPrimary
+                          size: "lg"
+                          class: "me-2"
+                          children: "Get Started"
+                        - from: btnOutline
+                          variant: "secondary"
+                          size: "lg"
+                          children: "View Examples"
+
+    # 2. Features Grid - 3-column responsive card grid
+    - from: section
+      class: "features-section py-5"
+      id: "features"
+      children:
+        - from: container
+          children:
+            - from: row
+              children:
+                - from: col
+                  size: "12"
+                  class: "text-center mb-5"
+                  children:
+                    - from: h2
+                      class: "section-title"
+                      children: "Why Choose YMX?"
+                    - from: p
+                      class: "section-subtitle lead text-muted"
+                      children: "Everything you need to build modern UIs with reusable components"
+            - from: row
+              class: "feature-grid"
+              children:
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 feature-card"
+                      body:
+                        - from: div
+                          class: "feature-icon mb-3"
+                          children:
+                            - from: badge
+                              variant: "primary"
+                              class: "fs-4 p-3"
+                              children: "⚡"
+                        - from: h3
+                          class: "card-title"
+                          children: "Fast"
+                        - from: p
+                          class: "card-text text-muted"
+                          children: "Lightning fast performance with minimal overhead"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 feature-card"
+                      body:
+                        - from: div
+                          class: "feature-icon mb-3"
+                          children:
+                            - from: badge
+                              variant: "success"
+                              class: "fs-4 p-3"
+                              children: "✨"
+                        - from: h3
+                          class: "card-title"
+                          children: "Simple"
+                        - from: p
+                          class: "card-text text-muted"
+                          children: "Clean, intuitive API that's easy to learn"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 feature-card"
+                      body:
+                        - from: div
+                          class: "feature-icon mb-3"
+                          children:
+                            - from: badge
+                              variant: "info"
+                              class: "fs-4 p-3"
+                              children: "🚀"
+                        - from: h3
+                          class: "card-title"
+                          children: "Powerful"
+                        - from: p
+                          class: "card-text text-muted"
+                          children: "Advanced features for complex applications"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 feature-card"
+                      body:
+                        - from: div
+                          class: "feature-icon mb-3"
+                          children:
+                            - from: badge
+                              variant: "warning"
+                              class: "fs-4 p-3"
+                              children: "🔧"
+                        - from: h3
+                          class: "card-title"
+                          children: "Flexible"
+                        - from: p
+                          class: "card-text text-muted"
+                          children: "Adapt to any project structure"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 feature-card"
+                      body:
+                        - from: div
+                          class: "feature-icon mb-3"
+                          children:
+                            - from: badge
+                              variant: "danger"
+                              class: "fs-4 p-3"
+                              children: "📖"
+                        - from: h3
+                          class: "card-title"
+                          children: "Open Source"
+                        - from: p
+                          class: "card-text text-muted"
+                          children: "Free to use and contribute"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 feature-card"
+                      body:
+                        - from: div
+                          class: "feature-icon mb-3"
+                          children:
+                            - from: badge
+                              variant: "secondary"
+                              class: "fs-4 p-3"
+                              children: "📚"
+                        - from: h3
+                          class: "card-title"
+                          children: "Documented"
+                        - from: p
+                          class: "card-text text-muted"
+                          children: "Comprehensive guides and examples"
+
+    # 3. Pricing Section
+    - from: section
+      class: "pricing-section py-5 bg-light"
+      id: "pricing"
+      children:
+        - from: container
+          children:
+            - from: row
+              children:
+                - from: col
+                  size: "12"
+                  class: "text-center mb-5"
+                  children:
+                    - from: h2
+                      class: "section-title"
+                      children: "Simple Pricing"
+                    - from: p
+                      class: "section-subtitle lead text-muted"
+                      children: "Choose the plan that's right for you"
+            - from: row
+              class: "pricing-grid"
+              children:
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 pricing-card"
+                      header:
+                        - from: h3
+                          class: "card-title text-center py-3"
+                          children: "Starter"
+                      body:
+                        - from: div
+                          class: "price text-center my-3"
+                          children:
+                            - from: span
+                              class: "amount display-4 fw-bold"
+                              children: "\\$0"
+                            - from: span
+                              class: "period text-muted"
+                              children: "/month"
+                        - from: ul
+                          class: "list-unstyled mb-4"
+                          children:
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Up to 5 projects"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Basic components"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Community support"
+                      footer:
+                        - from: btnOutline
+                          variant: "primary"
+                          block: true
+                          children: "Start Free"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 pricing-card border-primary"
+                      header:
+                        - from: div
+                          class: "bg-primary text-white text-center py-3"
+                          children:
+                            - from: h3
+                              class: "card-title mb-0"
+                              children: "Pro"
+                            - from: badge
+                              variant: "light"
+                              class: "mt-2"
+                              children: "Most Popular"
+                      body:
+                        - from: div
+                          class: "price text-center my-3"
+                          children:
+                            - from: span
+                              class: "amount display-4 fw-bold"
+                              children: "\\$29"
+                            - from: span
+                              class: "period text-muted"
+                              children: "/month"
+                        - from: ul
+                          class: "list-unstyled mb-4"
+                          children:
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Unlimited projects"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "All components"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Priority support"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Custom components"
+                      footer:
+                        - from: btnPrimary
+                          block: true
+                          children: "Get Started"
+                - from: colMd
+                  size: "4"
+                  children:
+                    - from: card
+                      class: "h-100 pricing-card"
+                      header:
+                        - from: h3
+                          class: "card-title text-center py-3"
+                          children: "Enterprise"
+                      body:
+                        - from: div
+                          class: "price text-center my-3"
+                          children:
+                            - from: span
+                              class: "amount display-4 fw-bold"
+                              children: "\\$99"
+                            - from: span
+                              class: "period text-muted"
+                              children: "/month"
+                        - from: ul
+                          class: "list-unstyled mb-4"
+                          children:
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Unlimited everything"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Dedicated support"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "Custom integrations"
+                            - from: li
+                              class: "mb-2"
+                              children:
+                                - from: badge
+                                  variant: "success"
+                                  class: "me-2"
+                                  children: "✓"
+                                - from: span
+                                  children: "SLA guarantee"
+                      footer:
+                        - from: btnOutline
+                          variant: "secondary"
+                          block: true
+                          children: "Contact Sales"
+
+    # 4. Form Section - Contact form with various input types
+    - from: section
+      class: "contact-section py-5"
+      id: "contact"
+      children:
+        - from: container
+          children:
+            - from: row
+              children:
+                - from: colLg
+                  size: "8"
+                  class: "mx-auto"
+                  children:
+                    - from: card
+                      class: "contact-card"
+                      header:
+                        - from: h3
+                          class: "card-title text-center"
+                          children: "Contact Us"
+                      body:
+                        - from: form
+                          class: "contact-form"
+                          children:
+                            - from: formRow
+                              children:
+                                - from: colMd
+                                  size: "6"
+                                  children:
+                                    - from: formGroup
+                                      children:
+                                        - from: label
+                                          for: "firstName"
+                                          children: "First Name"
+                                        - from: input
+                                          type: "text"
+                                          id: "firstName"
+                                          name: "firstName"
+                                          placeholder: "John"
+                                          required: true
+                                - from: colMd
+                                  size: "6"
+                                  children:
+                                    - from: formGroup
+                                      children:
+                                        - from: label
+                                          for: "lastName"
+                                          children: "Last Name"
+                                        - from: input
+                                          type: "text"
+                                          id: "lastName"
+                                          name: "lastName"
+                                          placeholder: "Doe"
+                                          required: true
+                            - from: formGroup
+                              children:
+                                - from: label
+                                  for: "email"
+                                  children: "Email Address"
+                                - from: input
+                                  type: "email"
+                                  id: "email"
+                                  name: "email"
+                                  placeholder: "you@example.com"
+                                  required: true
+                            - from: formGroup
+                              children:
+                                - from: label
+                                  for: "subject"
+                                  children: "Subject"
+                                - from: select
+                                  id: "subject"
+                                  name: "subject"
+                                  required: true
+                                  children:
+                                    - from: option
+                                      value: ""
+                                      disabled: true
+                                      selected: true
+                                      children: "Select a topic"
+                                    - from: option
+                                      value: "general"
+                                      children: "General Inquiry"
+                                    - from: option
+                                      value: "support"
+                                      children: "Technical Support"
+                                    - from: option
+                                      value: "sales"
+                                      children: "Sales Question"
+                                    - from: option
+                                      value: "feedback"
+                                      children: "Feedback"
+                            - from: formGroup
+                              children:
+                                - from: label
+                                  for: "message"
+                                  children: "Message"
+                                - from: textarea
+                                  id: "message"
+                                  name: "message"
+                                  placeholder: "Your message..."
+                                  rows: 5
+                                  required: true
+                            - from: formGroup
+                              class: "form-check"
+                              children:
+                                - from: checkbox
+                                  id: "newsletter"
+                                  name: "newsletter"
+                                  label: "Subscribe to our newsletter"
+                            - from: formGroup
+                              class: "form-check"
+                              children:
+                                - from: checkbox
+                                  id: "terms"
+                                  name: "terms"
+                                  label: "I agree to the Terms of Service and Privacy Policy"
+                                  required: true
+                            - from: div
+                              class: "d-grid gap-2 mt-4"
+                              children:
+                                - from: btnPrimary
+                                  size: "lg"
+                                  block: true
+                                  type: "submit"
+                                  children: "Submit Message"
+                                - from: btnOutline
+                                  variant: "secondary"
+                                  block: true
+                                  children: "Reset Form"
+
+    # 5. Content Section - Article with semantic HTML
+    - from: section
+      class: "content-section py-5"
+      id: "content"
+      children:
+        - from: container
+          children:
+            - from: row
+              children:
+                - from: colLg
+                  size: "8"
+                  class: "mx-auto"
+                  children:
+                    - from: article
+                      class: "content-article"
+                      children:
+                        - from: header
+                          class: "article-header text-center mb-5"
+                          children:
+                            - from: h1
+                              class: "article-title"
+                              children: "Getting Started with YMX Layouts"
+                            - from: p
+                              class: "article-meta text-muted"
+                              children: "Published on November 21, 2024 · 5 min read"
+                        - from: div
+                          class: "article-content"
+                          children:
+                            - from: p
+                              class: "lead"
+                              children: "YMX Layouts provides a comprehensive set of reusable components for building modern, responsive web interfaces. In this guide, we'll explore the key concepts and show you how to build a complete page."
+                            - from: h2
+                              children: "Semantic HTML5 Elements"
+                            - from: p
+                              children: "All layout components use semantic HTML5 elements for better accessibility and SEO. The page structure uses <code><header></code>, <code><main></code>, <code><footer></code>, <code><section></code>, <code><article></code>, and <code><aside></code> elements."
+                            - from: blockquote
+                              quote: "Semantic HTML gives meaning to your content, making it accessible to everyone including screen readers and search engines."
+                              cite: "— Web Accessibility Guidelines"
+                            - from: h2
+                              children: "Responsive Grid System"
+                            - from: p
+                              children: "The grid system follows a 12-column layout with responsive breakpoints. Use <code>col</code>, <code>colMd</code>, <code>colLg</code>, and <code>colXl</code> components to create layouts that adapt to any screen size."
+                            - from: pre
+                              codeClass: "language-yml"
+                              children: |
+                                row:
+                                  children:
+                                    - colMd: { size: 6, children: "Half on md+" }
+                                    - colMd: { size: 6, children: "Half on md+" }
+                            - from: h2
+                              children: "Component Composition"
+                            - from: p
+                              children: "Components can be composed together to build complex UIs. Cards, forms, navigation, and typography components all work together seamlessly."
+                            - from: h3
+                              children: "Cards"
+                            - from: p
+                              children: "Card components provide a flexible container for content with optional header, body, and footer sections."
+                            - from: h3
+                              children: "Forms"
+                            - from: p
+                              children: "Form components include all standard input types with validation support, checkboxes, radio buttons, and select dropdowns."
+                            - from: h3
+                              children: "Buttons"
+                            - from: p
+                              children: "Button components support multiple variants (primary, secondary, success, danger, warning, info, light, dark, link), sizes (sm, md, lg), and styles (outline, block)."
+                            - from: figure
+                              imgSrc: "https://via.placeholder.com/800x400"
+                              imgAlt: "YMX Layouts component overview"
+                              imgClass: "img-fluid rounded"
+                              caption: "Figure 1: YMX Layouts component overview"
+                            - from: footer
+                              class: "article-footer mt-5 pt-4 border-top"
+                              children:
+                                - from: div
+                                  class: "article-tags"
+                                  children:
+                                    - from: badge
+                                      variant: "primary"
+                                      class: "me-1"
+                                      children: "YMX"
+                                    - from: badge
+                                      variant: "secondary"
+                                      class: "me-1"
+                                      children: "Layouts"
+                                    - from: badge
+                                      variant: "info"
+                                      class: "me-1"
+                                      children: "Components"
+                                    - from: badge
+                                      variant: "success"
+                                      children: "HTML"
+
+    # 6. Data Table Section
+    - from: section
+      class: "table-section py-5 bg-light"
+      id: "table"
+      children:
+        - from: container
+          children:
+            - from: row
+              children:
+                - from: col
+                  size: "12"
+                  class: "text-center mb-4"
+                  children:
+                    - from: h2
+                      class: "section-title"
+                      children: "Component Reference"
+                    - from: p
+                      class: "section-subtitle text-muted"
+                      children: "Quick reference for all available layout components"
+            - from: row
+              children:
+                - from: col
+                  size: "12"
+                  children:
+                    - from: table
+                      class: "table table-striped table-hover"
+                      caption: "Table 1: YMX Layout Components Reference"
+                      thead:
+                        - from: tr
+                          children:
+                            - from: th
+                              scope: "col"
+                              children: "Category"
+                            - from: th
+                              scope: "col"
+                              children: "Component"
+                            - from: th
+                              scope: "col"
+                              children: "Description"
+                            - from: th
+                              scope: "col"
+                              children: "HTML Element"
+                      tbody:
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Page Structure"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "page"
+                            - from: td
+                              children: "Complete page wrapper with header, main, footer"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<div>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: ""
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "header"
+                            - from: td
+                              children: "Page header section"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<header>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: ""
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "main"
+                            - from: td
+                              children: "Main content area"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<main>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: ""
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "footer"
+                            - from: td
+                              children: "Page footer section"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<footer>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Navigation"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "navbar"
+                            - from: td
+                              children: "Responsive navigation bar with brand and links"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<nav>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Grid System"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "container"
+                            - from: td
+                              children: "Fixed-width centered container"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<div>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: ""
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "row"
+                            - from: td
+                              children: "Horizontal row of columns"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<div>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: ""
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "col / colMd / colLg / colXl"
+                            - from: td
+                              children: "Responsive column components"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<div>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Cards"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "card"
+                            - from: td
+                              children: "Card container with header, body, footer"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<div>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Forms"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "form / formGroup / input / textarea / select"
+                            - from: td
+                              children: "Complete form building components"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "Various"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Buttons"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "btn / btnPrimary / btnSecondary / etc."
+                            - from: td
+                              children: "Styled buttons with variants and sizes"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "<button>"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Typography"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "heading / paragraph / blockquote / code / pre"
+                            - from: td
+                              children: "Semantic typography components"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "Various"
+                        - from: tr
+                          children:
+                            - from: td
+                              children: "Utilities"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "badge / alert / divider / spacer"
+                            - from: td
+                              children: "Helper components for common UI patterns"
+                            - from: td
+                              children:
+                                - from: code
+                                  children: "Various"
+
+  footer:
+    - from: container
+      children:
+        - from: row
+          class: "py-4"
+          children:
+            - from: colMd
+              size: "4"
+              children:
+                - from: h5
+                  class: "footer-title"
+                  children: "YMX Layouts"
+                - from: p
+                  class: "text-muted"
+                  children: "Build modern, responsive web interfaces with reusable YMX components."
+                - from: div
+                  class: "social-links"
+                  children:
+                    - from: a
+                      class: "social-link me-2"
+                      href: "#"
+                      children:
+                        - from: badge
+                          variant: "dark"
+                          children: "GitHub"
+                    - from: a
+                      class: "social-link me-2"
+                      href: "#"
+                      children:
+                        - from: badge
+                          variant: "info"
+                          children: "Twitter"
+                    - from: a
+                      class: "social-link me-2"
+                      href: "#"
+                      children:
+                        - from: badge
+                          variant: "primary"
+                          children: "Discord"
+            - from: colMd
+              size: "4"
+              children:
+                - from: h5
+                  class: "footer-title"
+                  children: "Quick Links"
+                - from: ul
+                  class: "list-unstyled footer-links"
+                  children:
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#features"
+                          children: "Features"
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#pricing"
+                          children: "Pricing"
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#content"
+                          children: "Documentation"
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#contact"
+                          children: "Contact"
+            - from: colMd
+              size: "4"
+              children:
+                - from: h5
+                  class: "footer-title"
+                  children: "Resources"
+                - from: ul
+                  class: "list-unstyled footer-links"
+                  children:
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#"
+                          children: "Getting Started"
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#"
+                          children: "API Reference"
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#"
+                          children: "Examples"
+                    - from: li
+                      class: "mb-2"
+                      children:
+                        - from: navLink
+                          href: "#"
+                          children: "Changelog"
+        - from: divider
+        - from: row
+          class: "py-3"
+          children:
+            - from: col
+              size: "12"
+              class: "text-center"
+              children:
+                - from: p
+                  class: "text-muted mb-0"
+                  children: "© 2024 YMX Layouts. All rights reserved. Built with YMX."

@@ -1,0 +1,60 @@
+# Reusable components for string-manipulation example
+
+card:
+  from: div
+  class: "card"
+  children:
+    - from: h3
+      children: "${title}"
+    - from: p
+      children: "${content}"
+
+codeBlock:
+  from: pre
+  class: "code-block"
+  children:
+    - from: code
+      children: "${code}"
+
+section:
+  from: section
+  class: "string-section"
+  children:
+    - from: h2
+      children: "${title}"
+    - children: "${content}"
+
+table:
+  from: table
+  class: "string-table"
+  children:
+    - from: thead
+      children:
+        - from: tr
+          children:
+            - from: th
+              children: "Input"
+            - from: th
+              children: "Operation"
+            - from: th
+              children: "Result"
+    - from: tbody
+      children: "${rows}"
+
+tr:
+  from: tr
+  children:
+    - from: td
+      children: "${input}"
+    - from: td
+      children: "${operation}"
+    - from: td
+      children: "${result}"
+
+th:
+  from: th
+  children: "${label}"
+
+td:
+  from: td
+  children: "${value}"

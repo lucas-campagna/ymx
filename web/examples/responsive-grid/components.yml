@@ -1,0 +1,114 @@
+# Reusable components for responsive-grid example
+
+# CSS Grid
+grid:
+  from: div
+  class: "grid grid-${cols || 3} gap-${gap || 4} ${class || ''}"
+  style: "${style}"
+  children: "${children}"
+
+gridItem:
+  from: div
+  class: "grid-item ${class || ''}"
+  children: "${content}"
+
+autoFitGrid:
+  from: div
+  class: "grid gap-${gap || 4} ${class || ''}"
+  style: "grid-template-columns: repeat(auto-fit, minmax(${minWidth || 250px}, 1fr));"
+  children: "${children}"
+
+autoFillGrid:
+  from: div
+  class: "grid gap-${gap || 4} ${class || ''}"
+  style: "grid-template-columns: repeat(auto-fill, minmax(${minWidth || 200px}, 1fr));"
+  children: "${children}"
+
+# Flexbox
+flexContainer:
+  from: div
+  class: "flex ${direction || 'row'} ${wrap || 'wrap'} ${justify || ''} ${align || ''} gap-${gap || 4} ${class || ''}"
+  children: "${children}"
+
+flexItem:
+  from: div
+  class: "flex-item ${grow || ''} ${shrink || ''} ${basis || ''} ${class || ''}"
+  children: "${content}"
+
+# Masonry
+masonry:
+  from: div
+  class: "masonry ${class || ''}"
+  style: "column-count: ${cols || 3}; column-gap: ${gap || 1.5rem}; ${style}"
+  children: "${children}"
+
+masonryItem:
+  from: div
+  class: "masonry-item ${class || ''}"
+  style: "break-inside: avoid; margin-bottom: ${gap || 1.5rem}; ${style}"
+  children: "${content}"
+
+# Responsive Helpers
+showOnMobile:
+  from: div
+  class: "d-block d-sm-none ${class || ''}"
+  children: "${children}"
+
+hideOnMobile:
+  from: div
+  class: "d-none d-sm-block ${class || ''}"
+  children: "${children}"
+
+showOnTablet:
+  from: div
+  class: "d-none d-md-block d-lg-none ${class || ''}"
+  children: "${children}"
+
+hideOnTablet:
+  from: div
+  class: "d-block d-md-none d-lg-block ${class || ''}"
+  children: "${children}"
+
+showOnDesktop:
+  from: div
+  class: "d-none d-lg-block ${class || ''}"
+  children: "${children}"
+
+hideOnDesktop:
+  from: div
+  class: "d-block d-lg-none ${class || ''}"
+  children: "${children}"
+
+# Container
+container:
+  from: div
+  class: "container ${class || ''}"
+  style: "max-width: ${maxWidth || '1200px'}; padding: ${padding || '1rem'};"
+  children: "${children}"
+
+# Demo Card
+demoCard:
+  from: div
+  class: "demo-card ${variant || ''} ${class || ''}"
+  style: "${style}"
+  children:
+    - from: div
+      class: "demo-card-header"
+      children:
+        - from: h4
+          children: "${title}"
+    - from: div
+      class: "demo-card-body"
+      children: "${content}"
+
+# Section
+section:
+  from: section
+  class: "demo-section ${class || ''}"
+  children:
+    - from: h2
+      children: "${title}"
+    - from: p
+      class: "demo-description"
+      children: "${description}"
+    - children: "${content}"

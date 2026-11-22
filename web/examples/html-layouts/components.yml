@@ -1,0 +1,637 @@
+# HTML Layout Components
+# Reusable layout primitives for building HTML pages
+
+# =============================================================================
+# Page Structure (prefix with pg to avoid HTML tag conflicts)
+# =============================================================================
+
+pgPage:
+  from: div
+  class: "pg-page"
+  children:
+    - from: pgHeader
+      class: "pg-header"
+      children: "{{header}}"
+    - from: pgMain
+      class: "pg-main"
+      children: "{{main}}"
+    - from: pgFooter
+      class: "pg-footer"
+      children: "{{footer}}"
+
+pgHeader:
+  from: header
+  class: "{{class}}"
+  children: "{{children}}"
+
+pgNav:
+  from: nav
+  class: "{{class}}"
+  children: "{{children}}"
+
+pgMain:
+  from: main
+  class: "{{class}}"
+  children: "{{children}}"
+
+pgFooter:
+  from: footer
+  class: "{{class}}"
+  children: "{{children}}"
+
+pgSection:
+  from: section
+  class: "{{class}}"
+  children: "{{children}}"
+
+pgArticle:
+  from: article
+  class: "{{class}}"
+  children: "{{children}}"
+
+pgAside:
+  from: aside
+  class: "{{class}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Navigation
+# =============================================================================
+
+navbar:
+  from: nav
+  class: "navbar {{class}}"
+  children:
+    - from: div
+      class: "navbar-container"
+      children:
+        - from: a
+          class: "navbar-brand"
+          href: "{{brandHref || '#'}}"
+          children: "{{brand}}"
+        - from: ul
+          class: "navbar-nav"
+          children: "{{links}}"
+
+navbarBrand:
+  from: a
+  class: "navbar-brand"
+  href: "{{href || '#'}}"
+  children: "{{children}}"
+
+navLinks:
+  from: ul
+  class: "nav-links {{class}}"
+  children: "{{children}}"
+
+navItem:
+  from: li
+  class: "nav-item {{class}}"
+  children: "{{children}}"
+
+navLink:
+  from: a
+  class: "nav-link {{class}}"
+  href: "{{href || '#'}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Grid System
+# =============================================================================
+
+container:
+  from: div
+  class: "container {{class}}"
+  children: "{{children}}"
+
+containerFluid:
+  from: div
+  class: "container-fluid {{class}}"
+  children: "{{children}}"
+
+row:
+  from: div
+  class: "row {{class}}"
+  children: "{{children}}"
+
+col:
+  from: div
+  class: "col-{{size || 12}} {{class}}"
+  children: "{{children}}"
+
+colMd:
+  from: div
+  class: "col-md-{{size || 6}} {{class}}"
+  children: "{{children}}"
+
+colLg:
+  from: div
+  class: "col-lg-{{size || 4}} {{class}}"
+  children: "{{children}}"
+
+colXl:
+  from: div
+  class: "col-xl-{{size || 3}} {{class}}"
+  children: "{{children}}"
+
+colSm:
+  from: div
+  class: "col-sm-{{size || 12}} {{class}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Cards
+# =============================================================================
+
+card:
+  from: div
+  class: "card {{class}}"
+  children:
+    - from: div
+      class: "card-header"
+      children: "{{header}}"
+    - from: div
+      class: "card-body"
+      children: "{{body}}"
+    - from: div
+      class: "card-footer"
+      children: "{{footer}}"
+
+cardHeader:
+  from: div
+  class: "card-header {{class}}"
+  children: "{{children}}"
+
+cardBody:
+  from: div
+  class: "card-body {{class}}"
+  children: "{{children}}"
+
+cardFooter:
+  from: div
+  class: "card-footer {{class}}"
+  children: "{{children}}"
+
+cardImage:
+  from: img
+  class: "card-img-top {{class}}"
+  src: "{{src}}"
+  alt: "{{alt}}"
+
+cardTitle:
+  from: h5
+  class: "card-title {{class}}"
+  children: "{{children}}"
+
+cardText:
+  from: p
+  class: "card-text {{class}}"
+  children: "{{children}}"
+
+cardLink:
+  from: a
+  class: "card-link {{class}}"
+  href: "{{href || '#'}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Forms
+# =============================================================================
+
+form:
+  from: form
+  class: "{{class}}"
+  action: "{{action}}"
+  method: "{{method || 'POST'}}"
+  children: "{{children}}"
+
+formGroup:
+  from: div
+  class: "form-group {{class}}"
+  children: "{{children}}"
+
+formRow:
+  from: div
+  class: "form-row {{class}}"
+  children: "{{children}}"
+
+label:
+  from: label
+  class: "{{class}}"
+  for: "{{for}}"
+  children: "{{children}}"
+
+input:
+  from: input
+  class: "form-control {{class}}"
+  type: "{{type || 'text'}}"
+  name: "{{name}}"
+  id: "{{id}}"
+  placeholder: "{{placeholder}}"
+  value: "{{value}}"
+  required: "{{required}}"
+  disabled: "{{disabled}}"
+
+textarea:
+  from: textarea
+  class: "form-control {{class}}"
+  name: "{{name}}"
+  id: "{{id}}"
+  placeholder: "{{placeholder}}"
+  rows: "{{rows || 3}}"
+  required: "{{required}}"
+  disabled: "{{disabled}}"
+  children: "{{children}}"
+
+select:
+  from: select
+  class: "form-control {{class}}"
+  name: "{{name}}"
+  id: "{{id}}"
+  required: "{{required}}"
+  disabled: "{{disabled}}"
+  children: "{{children}}"
+
+option:
+  from: option
+  value: "{{value}}"
+  selected: "{{selected}}"
+  disabled: "{{disabled}}"
+  children: "{{children}}"
+
+button:
+  from: button
+  class: "btn {{class}}"
+  type: "{{type || 'button'}}"
+  disabled: "{{disabled}}"
+  children: "{{children}}"
+
+checkbox:
+  from: div
+  class: "form-check {{class}}"
+  children:
+    - from: input
+      class: "form-check-input"
+      type: "checkbox"
+      name: "{{name}}"
+      id: "{{id}}"
+      value: "{{value || 'on'}}"
+      checked: "{{checked}}"
+      disabled: "{{disabled}}"
+    - from: label
+      class: "form-check-label"
+      for: "{{id}}"
+      children: "{{label}}"
+
+radio:
+  from: div
+  class: "form-check {{class}}"
+  children:
+    - from: input
+      class: "form-check-input"
+      type: "radio"
+      name: "{{name}}"
+      id: "{{id}}"
+      value: "{{value}}"
+      checked: "{{checked}}"
+      disabled: "{{disabled}}"
+    - from: label
+      class: "form-check-label"
+      for: "{{id}}"
+      children: "{{label}}"
+
+# =============================================================================
+# Buttons
+# =============================================================================
+
+btn:
+  from: button
+  class: "btn btn-{{variant || 'secondary'}} btn-{{size || 'md'}} {{outline ? 'btn-outline' : ''}} {{block ? 'btn-block' : ''}} {{class}}"
+  type: "{{type || 'button'}}"
+  disabled: "{{disabled}}"
+  children: "{{children}}"
+
+btnPrimary:
+  from: btn
+  variant: "primary"
+  children: "{{children}}"
+
+btnSecondary:
+  from: btn
+  variant: "secondary"
+  children: "{{children}}"
+
+btnSuccess:
+  from: btn
+  variant: "success"
+  children: "{{children}}"
+
+btnDanger:
+  from: btn
+  variant: "danger"
+  children: "{{children}}"
+
+btnWarning:
+  from: btn
+  variant: "warning"
+  children: "{{children}}"
+
+btnInfo:
+  from: btn
+  variant: "info"
+  children: "{{children}}"
+
+btnLight:
+  from: btn
+  variant: "light"
+  children: "{{children}}"
+
+btnDark:
+  from: btn
+  variant: "dark"
+  children: "{{children}}"
+
+btnLink:
+  from: btn
+  variant: "link"
+  children: "{{children}}"
+
+btnSm:
+  from: btn
+  size: "sm"
+  children: "{{children}}"
+
+btnLg:
+  from: btn
+  size: "lg"
+  children: "{{children}}"
+
+btnBlock:
+  from: btn
+  block: true
+  children: "{{children}}"
+
+btnOutline:
+  from: btn
+  outline: true
+  children: "{{children}}"
+
+# =============================================================================
+# Typography
+# =============================================================================
+
+heading:
+  from: "{{tag || 'h1'}}"
+  class: "{{class}}"
+  children: "{{children}}"
+
+h1:
+  from: heading
+  tag: "h1"
+  children: "{{children}}"
+
+h2:
+  from: heading
+  tag: "h2"
+  children: "{{children}}"
+
+h3:
+  from: heading
+  tag: "h3"
+  children: "{{children}}"
+
+h4:
+  from: heading
+  tag: "h4"
+  children: "{{children}}"
+
+h5:
+  from: heading
+  tag: "h5"
+  children: "{{children}}"
+
+h6:
+  from: heading
+  tag: "h6"
+  children: "{{children}}"
+
+paragraph:
+  from: p
+  class: "{{class}}"
+  children: "{{children}}"
+
+lead:
+  from: p
+  class: "lead {{class}}"
+  children: "{{children}}"
+
+blockquote:
+  from: blockquote
+  class: "blockquote {{class}}"
+  children:
+    - from: p
+      class: "mb-0"
+      children: "{{quote}}"
+    - from: footer
+      class: "blockquote-footer"
+      children: "{{cite}}"
+
+code:
+  from: code
+  class: "{{class}}"
+  children: "{{children}}"
+
+pre:
+  from: pre
+  class: "{{class}}"
+  children:
+    - from: code
+      class: "{{codeClass}}"
+      children: "{{children}}"
+
+# =============================================================================
+# Lists
+# =============================================================================
+
+ul:
+  from: ul
+  class: "{{class}}"
+  children: "{{children}}"
+
+ol:
+  from: ol
+  class: "{{class}}"
+  children: "{{children}}"
+
+li:
+  from: li
+  class: "{{class}}"
+  children: "{{children}}"
+
+listGroup:
+  from: ul
+  class: "list-group {{class}}"
+  children: "{{children}}"
+
+listGroupItem:
+  from: li
+  class: "list-group-item {{class}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Tables
+# =============================================================================
+
+table:
+  from: table
+  class: "table {{class}}"
+  children:
+    - from: caption
+      class: "{{captionClass}}"
+      children: "{{caption}}"
+    - from: thead
+      class: "{{theadClass}}"
+      children: "{{thead}}"
+    - from: tbody
+      class: "{{tbodyClass}}"
+      children: "{{tbody}}"
+
+thead:
+  from: thead
+  class: "{{class}}"
+  children: "{{children}}"
+
+tbody:
+  from: tbody
+  class: "{{class}}"
+  children: "{{children}}"
+
+tr:
+  from: tr
+  class: "{{class}}"
+  children: "{{children}}"
+
+th:
+  from: th
+  class: "{{class}}"
+  scope: "{{scope || 'col'}}"
+  children: "{{children}}"
+
+td:
+  from: td
+  class: "{{class}}"
+  children: "{{children}}"
+
+caption:
+  from: caption
+  class: "{{class}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Media
+# =============================================================================
+
+img:
+  from: img
+  class: "{{class}}"
+  src: "{{src}}"
+  alt: "{{alt}}"
+  width: "{{width}}"
+  height: "{{height}}"
+
+figure:
+  from: figure
+  class: "{{class}}"
+  children:
+    - from: img
+      class: "figure-img {{imgClass}}"
+      src: "{{imgSrc}}"
+      alt: "{{imgAlt}}"
+    - from: figcaption
+      class: "figure-caption {{captionClass}}"
+      children: "{{caption}}"
+
+figcaption:
+  from: figcaption
+  class: "{{class}}"
+  children: "{{children}}"
+
+video:
+  from: video
+  class: "{{class}}"
+  src: "{{src}}"
+  controls: "{{controls || true}}"
+  poster: "{{poster}}"
+  children: "{{children}}"
+
+audio:
+  from: audio
+  class: "{{class}}"
+  src: "{{src}}"
+  controls: "{{controls || true}}"
+  children: "{{children}}"
+
+# =============================================================================
+# Utilities
+# =============================================================================
+
+divider:
+  from: hr
+  class: "{{class}}"
+
+spacer:
+  from: div
+  class: "spacer spacer-{{size || 'md'}} {{class}}"
+
+badge:
+  from: span
+  class: "badge badge-{{variant || 'secondary'}} {{class}}"
+  children: "{{children}}"
+
+alert:
+  from: div
+  class: "alert alert-{{variant || 'info'}} {{class}}"
+  role: "alert"
+  children:
+    - from: div
+      class: "alert-content"
+      children: "{{children}}"
+    - from: button
+      class: "btn-close"
+      type: "button"
+      data-bs-dismiss: "alert"
+      children: ""
+
+tooltip:
+  from: div
+  class: "tooltip {{class}}"
+  role: "tooltip"
+  children:
+    - from: div
+      class: "tooltip-arrow"
+    - from: div
+      class: "tooltip-inner"
+      children: "{{content}}"
+
+popover:
+  from: div
+  class: "popover {{class}}"
+  role: "tooltip"
+  children:
+    - from: div
+      class: "popover-arrow"
+    - from: h3
+      class: "popover-header"
+      children: "{{title}}"
+    - from: div
+      class: "popover-body"
+      children: "{{content}}"
+
+# =============================================================================
+# Icon (utility for feature cards, etc.)
+# =============================================================================
+
+icon:
+  from: i
+  class: "icon {{class}}"
+  children: "{{children}}"

@@ -1,0 +1,622 @@
+# Reusable components for component-library example
+
+# Buttons
+btn:
+  from: button
+  class: "btn btn-${variant || 'primary'} btn-${size || 'md'} ${block ? 'btn-block' : ''} ${disabled ? 'disabled' : ''}"
+  disabled: "${disabled || false}"
+  children: "${label}"
+
+iconBtn:
+  from: button
+  class: "icon-btn ${variant || ''}"
+  children: "${icon}"
+
+btnGroup:
+  from: div
+  class: "btn-group"
+  children: "${children}"
+
+# Forms
+input:
+  from: input
+  type: "${type || 'text'}"
+  placeholder: "${placeholder || ''}"
+  value: "${value || ''}"
+  class: "form-input ${invalid ? 'invalid' : ''}"
+  disabled: "${disabled || false}"
+
+textarea:
+  from: textarea
+  placeholder: "${placeholder || ''}"
+  value: "${value || ''}"
+  class: "form-textarea"
+  rows: "${rows || 4}"
+
+select:
+  from: select
+  class: "form-select"
+  children: "${options}"
+
+option:
+  from: option
+  value: "${value}"
+  children: "${label}"
+
+formGroup:
+  from: div
+  class: "form-group"
+  children:
+    - from: label
+      children: "${label}"
+      for: "${id}"
+    - from: "${input}"
+    - from: span
+      class: "error-message"
+      children: "${error || ''}"
+
+checkbox:
+  from: div
+  class: "form-check"
+  children:
+    - from: input
+      type: "checkbox"
+      class: "form-check-input"
+      checked: "${checked || false}"
+      id: "${id}"
+    - from: label
+      class: "form-check-label"
+      for: "${id}"
+      children: "${label}"
+
+radio:
+  from: div
+  class: "form-check"
+  children:
+    - from: input
+      type: "radio"
+      class: "form-check-input"
+      name: "${name}"
+      value: "${value}"
+      checked: "${checked || false}"
+      id: "${id}"
+    - from: label
+      class: "form-check-label"
+      for: "${id}"
+      children: "${label}"
+
+switch:
+  from: div
+  class: "form-check form-switch"
+  children:
+    - from: input
+      type: "checkbox"
+      class: "form-check-input"
+      role: "switch"
+      checked: "${checked || false}"
+      id: "${id}"
+    - from: label
+      class: "form-check-label"
+      for: "${id}"
+      children: "${label}"
+
+# Cards
+card:
+  from: div
+  class: "card"
+  children:
+    - from: div
+      class: "card-header"
+      children:
+        - from: h3
+          children: "${title}"
+        - from: span
+          class: "card-action"
+          children: "${action || ''}"
+    - from: div
+      class: "card-body"
+      children: "${content}"
+    - from: div
+      class: "card-footer"
+      children: "${footer || ''}"
+
+cardHeader:
+  from: div
+  class: "card-header"
+  children: "${children}"
+
+cardBody:
+  from: div
+  class: "card-body"
+  children: "${children}"
+
+cardFooter:
+  from: div
+  class: "card-footer"
+  children: "${children}"
+
+cardGrid:
+  from: div
+  class: "card-grid"
+  children: "${cards}"
+
+# Alerts
+alert:
+  from: div
+  class: "alert alert-${type || 'info'} ${dismissible ? 'alert-dismissible' : ''}"
+  children:
+    - from: span
+      class: "alert-icon"
+      children: "${icon || ''}"
+    - from: span
+      class: "alert-message"
+      children: "${message}"
+    - from: button
+      class: "alert-close"
+      children: "×"
+
+alertIcon:
+  from: span
+  class: "alert-icon"
+  children: "${icon}"
+
+alertMessage:
+  from: span
+  class: "alert-message"
+  children: "${message}"
+
+alertClose:
+  from: button
+  class: "alert-close"
+  children: "×"
+
+# Badges
+badge:
+  from: span
+  class: "badge badge-${variant || 'default'}"
+  children: "${text}"
+
+# Avatars
+avatar:
+  from: div
+  class: "avatar avatar-${size || 'md'}"
+  style: "${image ? 'background-image: url(' + image + ')' : ''}"
+  children: "${avatarInitials.initials || ''}"
+
+avatarInitials:
+  name: "${name}"
+  initials: "${name ? name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2) : '?'}"
+
+# Dropdowns
+dropdown:
+  from: div
+  class: "dropdown"
+  children:
+    - from: button
+      class: "dropdown-toggle"
+      children: "${trigger}"
+    - from: div
+      class: "dropdown-menu"
+      children: "${items}"
+
+dropdownToggle:
+  from: button
+  class: "dropdown-toggle"
+  children: "${trigger}"
+
+dropdownMenu:
+  from: div
+  class: "dropdown-menu"
+  children: "${children}"
+
+dropdownItem:
+  from: a
+  class: "dropdown-item"
+  href: "${href || '#'}"
+  children: "${label}"
+
+# Modals
+modal:
+  from: div
+  class: "modal-overlay ${open ? 'open' : ''}"
+  children:
+    - from: div
+      class: "modal-container"
+      children:
+        - from: div
+          class: "modal-header"
+          children:
+            - from: h3
+              children: "${title}"
+            - from: button
+              class: "modal-close"
+              children: "×"
+        - from: div
+          class: "modal-body"
+          children: "${content}"
+        - from: div
+          class: "modal-footer"
+          children: "${footer}"
+
+modalHeader:
+  from: div
+  class: "modal-header"
+  children:
+    - from: h3
+      children: "${title}"
+    - from: button
+      class: "modal-close"
+      children: "×"
+
+modalBody:
+  from: div
+  class: "modal-body"
+  children: "${children}"
+
+modalFooter:
+  from: div
+  class: "modal-footer"
+  children: "${children}"
+
+# Tabs
+tabs:
+  from: div
+  class: "tabs"
+  children:
+    - from: div
+      class: "tab-list"
+      role: "tablist"
+      children: "${tabs}"
+    - from: div
+      class: "tab-panels"
+      children: "${panels}"
+
+tabList:
+  from: div
+  class: "tab-list"
+  role: "tablist"
+  children: "${children}"
+
+tab:
+  from: button
+  class: "tab ${active ? 'active' : ''}"
+  role: "tab"
+  children: "${label}"
+
+tabPanels:
+  from: div
+  class: "tab-panels"
+  children: "${children}"
+
+tabPanel:
+  from: div
+  class: "tab-panel ${active ? 'active' : ''}"
+  role: "tabpanel"
+  children: "${content}"
+
+# Tooltips
+tooltip:
+  from: div
+  class: "tooltip"
+  children:
+    - from: span
+      class: "tooltip-trigger"
+      children: "${trigger}"
+    - from: div
+      class: "tooltip-content"
+      children: "${content}"
+
+tooltipTrigger:
+  from: span
+  class: "tooltip-trigger"
+  children: "${trigger}"
+
+tooltipContent:
+  from: div
+  class: "tooltip-content"
+  children: "${content}"
+
+# Tables
+table:
+  from: table
+  class: "data-table"
+  children:
+    - from: thead
+      children:
+        - from: tr
+          children: "${headers}"
+    - from: tbody
+      children: "${rows}"
+
+thead:
+  from: thead
+  children: "${children}"
+
+tbody:
+  from: tbody
+  children: "${children}"
+
+tr:
+  from: tr
+  children: "${cells}"
+
+th:
+  from: th
+  children: "${label}"
+
+td:
+  from: td
+  children: "${value}"
+
+# Navigation
+navbar:
+  from: nav
+  class: "navbar"
+  children:
+    - from: a
+      class: "navbar-brand"
+      href: "${brandHref || '#'}"
+      children: "${brand}"
+    - from: ul
+      class: "nav-links"
+      children: "${links}"
+
+navLink:
+  from: a
+  class: "nav-link"
+  href: "${href || '#'}"
+  children: "${label}"
+
+breadcrumb:
+  from: nav
+  class: "breadcrumb"
+  aria-label: "breadcrumb"
+  children:
+    - from: ol
+      class: "breadcrumb-list"
+      children: "${items}"
+
+breadcrumbItem:
+  from: li
+  class: "breadcrumb-item ${active ? 'active' : ''}"
+  children:
+    - from: a
+      href: "${href || '#'}"
+      children: "${label}"
+
+pagination:
+  from: nav
+  class: "pagination"
+  aria-label: "pagination"
+  children:
+    - from: ul
+      class: "pagination-list"
+      children: "${items}"
+
+paginationItem:
+  from: li
+  class: "page-item ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}"
+  children:
+    - from: a
+      class: "page-link"
+      href: "${href || '#'}"
+      children: "${label}"
+
+# Layout
+container:
+  from: div
+  class: "container"
+  children: "${children}"
+
+row:
+  from: div
+  class: "row"
+  children: "${children}"
+
+col:
+  from: div
+  class: "col-${size || 12} col-md-${md || 6} col-lg-${lg || 4}"
+  children: "${children}"
+
+flexContainer:
+  from: div
+  class: "flex ${direction || 'row'} ${wrap || 'wrap'} ${justify || ''} ${align || ''} gap-${gap || 4}"
+  children: "${children}"
+
+flexItem:
+  from: div
+  class: "flex-item ${grow || ''} ${shrink || ''} ${basis || ''}"
+  children: "${children}"
+
+gridContainer:
+  from: div
+  class: "grid grid-${cols || 3} gap-${gap || 4}"
+  children: "${children}"
+
+gridItem:
+  from: div
+  class: "grid-item"
+  children: "${content}"
+
+# Typography
+heading:
+  from: "${tag || 'h1'}"
+  class: "heading-${level || 1}"
+  children: "${children}"
+
+paragraph:
+  from: p
+  class: "${lead ? 'lead' : ''}"
+  children: "${children}"
+
+blockquote:
+  from: blockquote
+  class: "blockquote"
+  children:
+    - from: p
+      class: "blockquote-text"
+      children: "${text}"
+    - from: footer
+      class: "blockquote-footer"
+      children: "${cite}"
+
+code:
+  from: code
+  class: "inline-code"
+  children: "${children}"
+
+pre:
+  from: pre
+  class: "code-block"
+  children:
+    - from: code
+      children: "${children}"
+
+# Lists
+ul:
+  from: ul
+  class: "${listClass || ''}"
+  children: "${children}"
+
+ol:
+  from: ol
+  class: "${listClass || ''}"
+  children: "${children}"
+
+li:
+  from: li
+  children: "${children}"
+
+listGroup:
+  from: div
+  class: "list-group"
+  children: "${children}"
+
+listGroupItem:
+  from: div
+  class: "list-group-item ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}"
+  children: "${children}"
+
+# Media
+img:
+  from: img
+  src: "${src}"
+  alt: "${alt || ''}"
+  class: "${class || ''}"
+
+figure:
+  from: figure
+  class: "figure"
+  children:
+    - from: img
+      src: "${src}"
+      alt: "${alt || ''}"
+      class: "figure-img"
+    - from: figcaption
+      class: "figure-caption"
+      children: "${caption}"
+
+figcaption:
+  from: figcaption
+  class: "figure-caption"
+  children: "${children}"
+
+# Utilities
+divider:
+  from: hr
+  class: "divider"
+
+spacer:
+  from: div
+  class: "spacer spacer-${size || 'md'}"
+
+badge:
+  from: span
+  class: "badge badge-${variant || 'default'}"
+  children: "${text}"
+
+alert:
+  from: div
+  class: "alert alert-${type || 'info'}"
+  children: "${message}"
+
+tooltip:
+  from: div
+  class: "tooltip"
+  children:
+    - from: span
+      class: "tooltip-trigger"
+      children: "${trigger}"
+    - from: div
+      class: "tooltip-content"
+      children: "${content}"
+
+popover:
+  from: div
+  class: "popover"
+  children:
+    - from: div
+      class: "popover-header"
+      children: "${title}"
+    - from: div
+      class: "popover-body"
+      children: "${content}"
+
+# Feedback
+spinner:
+  from: div
+  class: "spinner ${size || ''} ${color || ''}"
+  role: "status"
+  children:
+    - from: span
+      class: "visually-hidden"
+      children: "Loading..."
+
+progress:
+  from: div
+  class: "progress"
+  children:
+    - from: div
+      class: "progress-bar ${variant || ''}"
+      style: "width: ${value || 0}%"
+      role: "progressbar"
+      aria-valuenow: "${value || 0}"
+      aria-valuemin: "0"
+      aria-valuemax: "100"
+      children: "${label || ''}"
+
+skeleton:
+  from: div
+  class: "skeleton ${variant || ''}"
+  style: "width: ${width || '100%'}; height: ${height || '1rem'};"
+
+toast:
+  from: div
+  class: "toast ${type || ''} ${show ? 'show' : ''}"
+  role: "alert"
+  aria-live: "assertive"
+  aria-atomic: "true"
+  children:
+    - from: div
+      class: "toast-header"
+      children:
+        - from: span
+          class: "toast-icon"
+          children: "${toastIcon.icon || ''}"
+        - from: strong
+          class: "me-auto"
+          children: "${title}"
+        - from: small
+          class: "text-muted"
+          children: "${time || 'just now'}"
+        - from: button
+          type: "button"
+          class: "btn-close"
+          children: ""
+    - from: div
+      class: "toast-body"
+      children: "${message}"
+
+toastIcon:
+  type: "${type || 'info'}"
+  icon: "${type == 'success' ? '✓' : type == 'error' ? '✕' : type == 'warning' ? '⚠' : 'ℹ'}"

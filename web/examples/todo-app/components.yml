@@ -1,0 +1,319 @@
+# Reusable components for todo-app example
+
+# Layout Components
+appContainer:
+  from: div
+  class: "todo-app"
+  children: "${children}"
+
+header:
+  from: header
+  class: "app-header"
+  children: "${children}"
+
+toolbar:
+  from: div
+  class: "app-toolbar"
+  children: "${children}"
+
+taskList:
+  from: ul
+  class: "task-list"
+  children: "${children}"
+
+taskItem:
+  from: li
+  class: "task-item ${completed ? 'completed' : ''} priority-${priority}"
+  children:
+    - from: div
+      class: "task-checkbox-wrapper"
+      children:
+        - from: input
+          type: "checkbox"
+          class: "task-checkbox"
+          checked: "${completed}"
+          "@click": "toggleTask('${id}')"
+    - from: div
+      class: "task-content"
+      children:
+        - from: h4
+          class: "task-title"
+          children: "${title}"
+        - from: p
+          class: "task-description"
+          children: "${description}"
+        - from: div
+          class: "task-meta"
+          children:
+            - from: span
+              class: "badge badge-${priority}"
+              children: "${priority}"
+            - from: span
+              class: "due-date ${dueDate && dueDate < today ? 'overdue' : ''}"
+              children: "${dueDate ? formatDate(dueDate) : 'No due date'}"
+            - from: span
+              class: "category"
+              style: "background-color: ${categoryColor};"
+              children: "${category}"
+    - from: div
+      class: "task-actions"
+      children:
+        - from: button
+          class: "btn btn-sm btn-secondary edit-btn"
+          "@click": "editTask('${id}')"
+          children: "Edit"
+        - from: button
+          class: "btn btn-sm btn-danger delete-btn"
+          "@click": "deleteTask('${id}')"
+          children: "Delete"
+
+taskForm:
+  from: form
+  class: "task-form"
+  "@submit.prevent": "saveTask"
+  children:
+    - from: div
+      class: "form-group"
+      children:
+        - from: label
+          for: "task-title"
+          children: "Title"
+        - from: input
+          type: "text"
+          id: "task-title"
+          class: "form-control"
+          x-model: "form.title"
+          required: true
+          placeholder: "Task title"
+    - from: div
+      class: "form-group"
+      children:
+        - from: label
+          for: "task-description"
+          children: "Description"
+        - from: textarea
+          id: "task-description"
+          class: "form-control"
+          x-model: "form.description"
+          rows: 3
+          placeholder: "Task description"
+    - from: div
+      class: "form-row"
+      children:
+        - from: div
+          class: "form-group"
+          children:
+            - from: label
+              for: "task-priority"
+              children: "Priority"
+            - from: select
+              id: "task-priority"
+              class: "form-select"
+              x-model: "form.priority"
+              children:
+                - from: option
+                  value: "low"
+                  children: "Low"
+                - from: option
+                  value: "medium"
+                  children: "Medium"
+                - from: option
+                  value: "high"
+                  children: "High"
+        - from: div
+          class: "form-group"
+          children:
+            - from: label
+              for: "task-category"
+              children: "Category"
+            - from: select
+              id: "task-category"
+              class: "form-select"
+              x-model: "form.category"
+              children:
+                - from: option
+                  value: "personal"
+                  children: "Personal"
+                - from: option
+                  value: "work"
+                  children: "Work"
+                - from: option
+                  value: "shopping"
+                  children: "Shopping"
+                - from: option
+                  value: "health"
+                  children: "Health"
+        - from: div
+          class: "form-group"
+          children:
+            - from: label
+              for: "task-dueDate"
+              children: "Due Date"
+            - from: input
+              type: "date"
+              id: "task-dueDate"
+              class: "form-control"
+              x-model: "form.dueDate"
+    - from: div
+      class: "form-actions"
+      children:
+        - from: button
+          type: "submit"
+          class: "btn btn-primary"
+          children: "${editingId ? 'Update' : 'Add'} Task"
+        - from: button
+          type: "button"
+          class: "btn btn-secondary"
+          "@click": "cancelEdit"
+          children: "Cancel"
+
+modal:
+  from: div
+  class: "modal-overlay ${show ? 'show' : ''}"
+  "@click.self": "closeModal"
+  x-show: "${show}"
+  children:
+    - from: div
+      class: "modal"
+      "@click.outside": "closeModal"
+      children:
+        - from: div
+          class: "modal-header"
+          children:
+            - from: h3
+              children: "${editingId ? 'Edit Task' : 'Add New Task'}"
+            - from: button
+              class: "modal-close"
+              "@click": "closeModal"
+              children: "×"
+        - from: div
+          class: "modal-body"
+          children:
+            - from: taskForm
+        - from: div
+          class: "modal-footer"
+          children:
+            - from: button
+              class: "btn btn-secondary"
+              "@click": "closeModal"
+              children: "Cancel"
+
+# Filter/Sort/Search
+filterTabs:
+  from: div
+  class: "filter-tabs"
+  children:
+    - from: button
+      class: "filter-tab ${filter === 'all' ? 'active' : ''}"
+      "@click": "filter = 'all'"
+      children: "All"
+    - from: button
+      class: "filter-tab ${filter === 'active' ? 'active' : ''}"
+      "@click": "filter = 'active'"
+      children: "Active"
+    - from: button
+      class: "filter-tab ${filter === 'completed' ? 'active' : ''}"
+      "@click": "filter = 'completed'"
+      children: "Completed"
+
+sortSelect:
+  from: select
+  class: "form-select sort-select"
+  x-model: "sortBy"
+  children:
+    - from: option
+      value: "createdAt"
+      children: "Sort by Date"
+    - from: option
+      value: "priority"
+      children: "Sort by Priority"
+    - from: option
+      value: "category"
+      children: "Sort by Category"
+    - from: option
+      value: "title"
+      children: "Sort Alphabetically"
+
+searchInput:
+  from: input
+  type: "text"
+  class: "form-control search-input"
+  placeholder: "Search tasks..."
+  x-model: "searchQuery"
+  "@input": "debounceSearch()"
+
+# UI Components
+btn:
+  from: button
+  type: "${type || 'button'}"
+  class: "btn btn-${variant || 'primary'} btn-${size || 'md'} ${block ? 'btn-block' : ''} ${disabled ? 'disabled' : ''} ${class || ''}"
+  disabled: "${disabled || false}"
+  children: "${label}"
+
+input:
+  from: input
+  type: "${type || 'text'}"
+  class: "form-control ${invalid ? 'is-invalid' : ''} ${class || ''}"
+  placeholder: "${placeholder || ''}"
+  value: "${value || ''}"
+  id: "${id}"
+  name: "${name}"
+  disabled: "${disabled || false}"
+  required: "${required || false}"
+
+textarea:
+  from: textarea
+  class: "form-control ${class || ''}"
+  placeholder: "${placeholder || ''}"
+  rows: "${rows || 3}"
+  id: "${id}"
+  name: "${name}"
+  disabled: "${disabled || false}"
+  required: "${required || false}"
+  children: "${children}"
+
+select:
+  from: select
+  class: "form-select ${class || ''}"
+  id: "${id}"
+  name: "${name}"
+  disabled: "${disabled || false}"
+  required: "${required || false}"
+  children: "${options}"
+
+option:
+  from: option
+  value: "${value}"
+  disabled: "${disabled || false}"
+  children: "${label}"
+
+badge:
+  from: span
+  class: "badge badge-${variant || 'default'} ${class || ''}"
+  children: "${children}"
+
+emptyState:
+  from: div
+  class: "empty-state"
+  children:
+    - from: div
+      class: "empty-icon"
+      children: "${icon || '✅'}"
+    - from: h3
+      children: "${title || 'No tasks found'}"
+    - from: p
+      children: "${message || 'Add a new task or adjust your filters'}"
+
+statsBar:
+  from: div
+  class: "stats-bar"
+  children:
+    - from: span
+      class: "stat"
+      children: "${total} total"
+    - from: span
+      class: "stat"
+      children: "${active} active"
+    - from: span
+      class: "stat"
+      children: "${completed} completed"

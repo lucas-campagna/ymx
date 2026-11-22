@@ -1,0 +1,35 @@
+# Card component
+card:
+  from: div
+  class: "card"
+  children:
+    - from: h3
+      children: "{{title}}"
+    - from: p
+      children: "{{content}}"
+
+# Status badge
+badge:
+  from: span
+  class: "badge badge-{{type || 'default'}}"
+  children: "{{label}}"
+
+# User data for demo
+user:
+  loggedIn: true
+  name: "John Doe"
+  role: "admin"
+  active: true
+
+items:
+  - name: "Item 1"
+    value: 100
+    active: true
+  - name: "Item 2"
+    value: 200
+    active: false
+  - name: "Item 3"
+    value: 300
+    active: true
+
+count: 5
