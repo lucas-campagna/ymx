@@ -1,1696 +1,395 @@
-# Component Library Showcase
-# Main entry point demonstrating all components
+# Component Library
+# A comprehensive reusable component library
 
-_use: components
+# Button variants
+btn:
+  from: button
+  class: "btn btn-{{variant || 'primary'}} btn-{{size || 'md'}} {{disabled ? 'disabled' : ''}} {{block ? 'btn-block' : ''}}"
+  disabled: "{{disabled || false}}"
+  children: "{{label}}"
 
+# Icon button
+iconBtn:
+  from: button
+  class: "icon-btn {{variant || ''}}"
+  children: "{{icon}}"
+
+# Input fields
+input:
+  from: input
+  type: "{{type || 'text'}}"
+  placeholder: "{{placeholder || ''}}"
+  value: "{{value || ''}}"
+  class: "form-input {{invalid ? 'invalid' : ''}}"
+  disabled: "{{disabled || false}}"
+
+textarea:
+  from: textarea
+  placeholder: "{{placeholder || ''}}"
+  value: "{{value || ''}}"
+  class: "form-textarea"
+  rows: "{{rows || 4}}"
+
+select:
+  from: select
+  class: "form-select"
+  children: "{{options}}"
+
+option:
+  from: option
+  value: "{{value}}"
+  children: "{{label}}"
+
+# Form group
+formGroup:
+  from: div
+  class: "form-group"
+  children:
+    - from: label
+      children: "{{label}}"
+      for: "{{id}}"
+    - from: "{{input}}"
+    - from: span
+      class: "error-message"
+      children: "{{error || ''}}"
+
+# Card components
+card:
+  from: div
+  class: "card"
+  children:
+    - from: div
+      class: "card-header"
+      children:
+        - from: h3
+          children: "{{title}}"
+        - from: span
+          class: "card-action"
+          children: "{{action || ''}}"
+    - from: div
+      class: "card-body"
+      children: "{{content}}"
+    - from: div
+      class: "card-footer"
+      children: "{{footer || ''}}"
+
+cardGrid:
+  from: div
+  class: "card-grid"
+  children: "{{cards}}"
+
+# Alert/notification
+alert:
+  from: div
+  class: "alert alert-{{type || 'info'}} {{dismissible ? 'alert-dismissible' : ''}}"
+  children:
+    - from: span
+      class: "alert-icon"
+      children: "{{icon || ''}}"
+    - from: span
+      class: "alert-message"
+      children: "{{message}}"
+    - from: button
+      class: "alert-close"
+      children: "×"
+
+# Badge
+badge:
+  from: span
+  class: "badge badge-{{variant || 'default'}}"
+  children: "{{text}}"
+
+# Avatar
+avatar:
+  from: div
+  class: "avatar avatar-{{size || 'md'}}"
+  style: "{{image ? 'background-image: url(\${image})' : ''}}"
+  children: "{{initials || ''}}"
+
+# Dropdown
+dropdown:
+  from: div
+  class: "dropdown"
+  children:
+    - from: button
+      class: "dropdown-toggle"
+      children: "{{trigger}}"
+    - from: div
+      class: "dropdown-menu"
+      children: "{{items}}"
+
+dropdownItem:
+  from: a
+  class: "dropdown-item"
+  href: "{{href || '#'}}"
+  children: "{{label}}"
+
+# Modal
+modal:
+  from: div
+  class: "modal-overlay {{open ? 'open' : ''}}"
+  children:
+    - from: div
+      class: "modal-container"
+      children:
+        - from: div
+          class: "modal-header"
+          children:
+            - from: h3
+              children: "{{title}}"
+            - from: button
+              class: "modal-close"
+              children: "×"
+        - from: div
+          class: "modal-body"
+          children: "{{content}}"
+        - from: div
+          class: "modal-footer"
+          children: "{{footer}}"
+
+# Tabs
+tabs:
+  from: div
+  class: "tabs"
+  children:
+    - from: div
+      class: "tab-list"
+      role: "tablist"
+      children: "{{tabs}}"
+    - from: div
+      class: "tab-panels"
+      children: "{{panels}}"
+
+tab:
+  from: button
+  class: "tab {{active ? 'active' : ''}}"
+  role: "tab"
+  children: "{{label}}"
+
+tabPanel:
+  from: div
+  class: "tab-panel {{active ? 'active' : ''}}"
+  role: "tabpanel"
+  children: "{{content}}"
+
+# Tooltip
+tooltip:
+  from: div
+  class: "tooltip"
+  children:
+    - from: span
+      class: "tooltip-trigger"
+      children: "{{trigger}}"
+    - from: div
+      class: "tooltip-content"
+      children: "{{content}}"
+
+# Table
+table:
+  from: table
+  class: "data-table"
+  children:
+    - from: thead
+      children:
+        - from: tr
+          children: "{{headers}}"
+    - from: tbody
+      children: "{{rows}}"
+
+th:
+  from: th
+  children: "{{label}}"
+
+td:
+  from: td
+  children: "{{value}}"
+
+tr:
+  from: tr
+  children: "{{cells}}"
+
+# Main component - Component Showcase
 main:
   from: div
-  class: "showcase-root"
+  class: "container"
   children:
-    # Header
-    - from: header
-      class: "showcase-header"
+    - from: h1
+      children: "Component Library"
+    - from: p
+      children: "Comprehensive reusable component library for YMX"
+    
+    - from: h2
+      children: "Buttons"
+    - from: div
+      class: "component-showcase"
       children:
-        - from: container
+        - from: div
+          class: "btn-group"
           children:
-            - from: heading
-              tag: "h1"
-              level: 1
-              children: "YMX Component Library"
-            - from: paragraph
-              variant: "lead"
-              children: "Comprehensive reusable component library for building web applications with YMX"
-
-    # Navigation
-    - from: navbar
-      brand:
-        - from: heading
-          tag: "span"
-          level: 3
-          children: "Components"
-      links:
-        - from: navLink
-          href: "#buttons"
-          label: "Buttons"
-        - from: navLink
-          href: "#forms"
-          label: "Forms"
-        - from: navLink
-          href: "#cards"
-          label: "Cards"
-        - from: navLink
-          href: "#alerts"
-          label: "Alerts"
-        - from: navLink
-          href: "#badges"
-          label: "Badges"
-        - from: navLink
-          href: "#avatars"
-          label: "Avatars"
-        - from: navLink
-          href: "#dropdowns"
-          label: "Dropdowns"
-        - from: navLink
-          href: "#modals"
-          label: "Modals"
-        - from: navLink
-          href: "#tabs"
-          label: "Tabs"
-        - from: navLink
-          href: "#tooltips"
-          label: "Tooltips"
-        - from: navLink
-          href: "#tables"
-          label: "Tables"
-        - from: navLink
-          href: "#navigation"
-          label: "Navigation"
-        - from: navLink
-          href: "#layout"
-          label: "Layout"
-        - from: navLink
-          href: "#typography"
-          label: "Typography"
-        - from: navLink
-          href: "#feedback"
-          label: "Feedback"
-
-    # Main content
-    - from: main
-      class: "showcase-main"
+            - from: btn
+              label: "Primary"
+              variant: "primary"
+            - from: btn
+              label: "Secondary"
+              variant: "secondary"
+            - from: btn
+              label: "Success"
+              variant: "success"
+            - from: btn
+              label: "Danger"
+              variant: "danger"
+            - from: btn
+              label: "Warning"
+              variant: "warning"
+            - from: btn
+              label: "Info"
+              variant: "info"
+        - from: div
+          class: "btn-group"
+          children:
+            - from: btn
+              label: "Small"
+              size: "sm"
+            - from: btn
+              label: "Medium"
+              size: "md"
+            - from: btn
+              label: "Large"
+              size: "lg"
+        - from: div
+          class: "btn-group"
+          children:
+            - from: btn
+              label: "Block Button"
+              block: true
+            - from: btn
+              label: "Disabled"
+              disabled: true
+    
+    - from: h2
+      children: "Form Inputs"
+    - from: div
+      class: "component-showcase"
       children:
-        - from: container
-          children:
-            # BUTTONS
-            - from: section
-              id: "buttons"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Buttons"
-                - from: paragraph
-                  children: "Versatile button components with multiple variants, sizes, and states."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Variants"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: btnGroup
-                      children:
-                        - from: btn
-                          label: "Primary"
-                          variant: "primary"
-                        - from: btn
-                          label: "Secondary"
-                          variant: "secondary"
-                        - from: btn
-                          label: "Success"
-                          variant: "success"
-                        - from: btn
-                          label: "Danger"
-                          variant: "danger"
-                        - from: btn
-                          label: "Warning"
-                          variant: "warning"
-                        - from: btn
-                          label: "Info"
-                          variant: "info"
-                        - from: btn
-                          label: "Light"
-                          variant: "light"
-                        - from: btn
-                          label: "Dark"
-                          variant: "dark"
-                        - from: btn
-                          label: "Outline Primary"
-                          variant: "outline-primary"
-                        - from: btn
-                          label: "Outline Secondary"
-                          variant: "outline-secondary"
-                        - from: btn
-                          label: "Ghost"
-                          variant: "ghost"
-                        - from: btn
-                          label: "Link"
-                          variant: "link"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Sizes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: btnGroup
-                      children:
-                        - from: btn
-                          label: "Extra Small"
-                          size: "xs"
-                        - from: btn
-                          label: "Small"
-                          size: "sm"
-                        - from: btn
-                          label: "Medium"
-                          size: "md"
-                        - from: btn
-                          label: "Large"
-                          size: "lg"
-                        - from: btn
-                          label: "Extra Large"
-                          size: "xl"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "States"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: btnGroup
-                      children:
-                        - from: btn
-                          label: "Default"
-                        - from: btn
-                          label: "Hover"
-                          class: "btn-hover"
-                        - from: btn
-                          label: "Active"
-                          class: "btn-active"
-                        - from: btn
-                          label: "Disabled"
-                          disabled: true
-                        - from: btn
-                          label: "Loading"
-                          loading: true
-                        - from: btn
-                          label: "Block"
-                          block: true
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Icon Buttons"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: btnGroup
-                      children:
-                        - from: iconBtn
-                          icon: "➕"
-                          variant: "primary"
-                        - from: iconBtn
-                          icon: "✏️"
-                          variant: "secondary"
-                        - from: iconBtn
-                          icon: "🗑️"
-                          variant: "danger"
-                        - from: iconBtn
-                          icon: "⚙️"
-                          variant: "ghost"
-                        - from: iconBtn
-                          icon: "🔍"
-                          size: "sm"
-                        - from: iconBtn
-                          icon: "⭐"
-                          size: "lg"
-                        - from: iconBtn
-                          icon: "🚫"
-                          disabled: true
-
-            # FORMS
-            - from: section
-              id: "forms"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Forms"
-                - from: paragraph
-                  children: "Complete form components with validation, layouts, and accessibility built-in."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Text Inputs"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Text Input"
-                      id: "text-input"
-                      help: "Enter your full name"
-                      input:
-                        from: input
-                        placeholder: "John Doe"
-                        autocomplete: "name"
-                    - from: formGroup
-                      label: "Email"
-                      id: "email-input"
-                      input:
-                        from: input
-                        type: "email"
-                        placeholder: "john@example.com"
-                        autocomplete: "email"
-                    - from: formGroup
-                      label: "Password"
-                      id: "password-input"
-                      help: "At least 8 characters"
-                      input:
-                        from: input
-                        type: "password"
-                        placeholder: "********"
-                        autocomplete: "current-password"
-                    - from: formGroup
-                      label: "Number Input"
-                      id: "number-input"
-                      input:
-                        from: input
-                        type: "number"
-                        placeholder: "42"
-                        min: "0"
-                        max: "100"
-                        step: "1"
-                    - from: formGroup
-                      label: "Disabled Input"
-                      id: "disabled-input"
-                      input:
-                        from: input
-                        value: "Cannot edit"
-                        disabled: true
-                    - from: formGroup
-                      label: "Invalid Input"
-                      id: "invalid-input"
-                      error: "This field is required"
-                      input:
-                        from: input
-                        placeholder: "Required field"
-                        invalid: true
-                        required: true
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Input Sizes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Small"
-                      id: "input-sm"
-                      input:
-                        from: input
-                        size: "sm"
-                        placeholder: "Small input"
-                    - from: formGroup
-                      label: "Medium"
-                      id: "input-md"
-                      input:
-                        from: input
-                        size: "md"
-                        placeholder: "Medium input"
-                    - from: formGroup
-                      label: "Large"
-                      id: "input-lg"
-                      input:
-                        from: input
-                        size: "lg"
-                        placeholder: "Large input"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Textarea"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Description"
-                      id: "textarea-1"
-                      help: "Tell us about yourself"
-                      input:
-                        from: textarea
-                        placeholder: "Enter your description..."
-                        rows: 4
-                    - from: formGroup
-                      label: "Large Textarea"
-                      id: "textarea-2"
-                      input:
-                        from: textarea
-                        placeholder: "Large textarea..."
-                        rows: 8
-                        size: "lg"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Select Dropdown"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Single Select"
-                      id: "select-1"
-                      input:
-                        from: select
-                        children:
-                          - from: option
-                            value: ""
-                            label: "Select an option"
-                          - from: option
-                            value: "1"
-                            label: "Option 1"
-                          - from: option
-                            value: "2"
-                            label: "Option 2"
-                          - from: option
-                            value: "3"
-                            label: "Option 3"
-                    - from: formGroup
-                      label: "Multiple Select"
-                      id: "select-2"
-                      input:
-                        from: select
-                        multiple: true
-                        size: "4"
-                        children:
-                          - from: option
-                            value: "a"
-                            label: "Choice A"
-                          - from: option
-                            value: "b"
-                            label: "Choice B"
-                          - from: option
-                            value: "c"
-                            label: "Choice C"
-                          - from: option
-                            value: "d"
-                            label: "Choice D"
-                    - from: formGroup
-                      label: "With Disabled Option"
-                      id: "select-3"
-                      input:
-                        from: select
-                        children:
-                          - from: option
-                            value: "1"
-                            label: "Available Option"
-                          - from: option
-                            value: "2"
-                            label: "Disabled Option"
-                            disabled: true
-                          - from: option
-                            value: "3"
-                            label: "Another Option"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Checkboxes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Default Checkbox"
-                      id: "checkbox-1"
-                      input:
-                        from: checkbox
-                        name: "agree"
-                        value: "yes"
-                    - from: formGroup
-                      label: "Checked by Default"
-                      id: "checkbox-2"
-                      input:
-                        from: checkbox
-                        name: "subscribe"
-                        checked: true
-                    - from: formGroup
-                      label: "Disabled Checkbox"
-                      id: "checkbox-3"
-                      input:
-                        from: checkbox
-                        name: "disabled"
-                        disabled: true
-                    - from: div
-                      class: "form-group-inline"
-                      children:
-                        - from: checkbox
-                          id: "inline-1"
-                          name: "inline"
-                          value: "1"
-                          label: "Option 1"
-                        - from: checkbox
-                          id: "inline-2"
-                          name: "inline"
-                          value: "2"
-                          label: "Option 2"
-                        - from: checkbox
-                          id: "inline-3"
-                          name: "inline"
-                          value: "3"
-                          label: "Option 3"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Radio Buttons"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Select a plan"
-                      id: "radio-group"
-                      input:
-                        from: div
-                        class: "radio-group"
-                        children:
-                          - from: label
-                            class: "radio-label"
-                            children:
-                              - from: radio
-                                name: "plan"
-                                value: "free"
-                                id: "plan-free"
-                              - from: span
-                                children: "Free"
-                          - from: label
-                            class: "radio-label"
-                            children:
-                              - from: radio
-                                name: "plan"
-                                value: "pro"
-                                id: "plan-pro"
-                                checked: true
-                              - from: span
-                                children: "Pro"
-                          - from: label
-                            class: "radio-label"
-                            children:
-                              - from: radio
-                                name: "plan"
-                                value: "enterprise"
-                                id: "plan-enterprise"
-                              - from: span
-                                children: "Enterprise"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Switches / Toggles"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: formGroup
-                      label: "Enable notifications"
-                      input:
-                        from: switch
-                        id: "switch-1"
-                        name: "notifications"
-                        checked: true
-                    - from: formGroup
-                      label: "Dark mode"
-                      input:
-                        from: switch
-                        id: "switch-2"
-                        name: "darkMode"
-                    - from: formGroup
-                      label: "Disabled switch"
-                      input:
-                        from: switch
-                        id: "switch-3"
-                        name: "disabled"
-                        disabled: true
-
-            # CARDS
-            - from: section
-              id: "cards"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Cards"
-                - from: paragraph
-                  children: "Flexible content containers with header, body, and footer sections."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Basic Cards"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: card
-                      title: "Basic Card"
-                      content: "This is a basic card with a title and content area. Cards are flexible containers for displaying content."
-                    - from: card
-                      title: "Card with Action"
-                      content: "This card has an action button in the header area."
-                      action:
-                        - from: btn
-                          label: "Action"
-                          size: "sm"
-                          variant: "ghost"
-                    - from: card
-                      title: "Card with Footer"
-                      content: "This card includes a footer section for additional actions or information."
-                      footer:
-                        - from: btnGroup
-                          children:
-                            - from: btn
-                              label: "Cancel"
-                              variant: "ghost"
-                              size: "sm"
-                            - from: btn
-                              label: "Save"
-                              variant: "primary"
-                              size: "sm"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Card Variants"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: card
-                      variant: "elevated"
-                      title: "Elevated Card"
-                      content: "Card with elevation shadow for emphasis."
-                    - from: card
-                      variant: "outlined"
-                      title: "Outlined Card"
-                      content: "Card with a visible border."
-                    - from: card
-                      variant: "filled"
-                      title: "Filled Card"
-                      content: "Card with a background fill."
-                    - from: card
-                      bordered: true
-                      title: "Bordered Card"
-                      content: "Card with border but no shadow."
-                    - from: card
-                      hoverable: true
-                      title: "Hoverable Card"
-                      content: "Card that elevates on hover."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Card Sizes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: card
-                      size: "sm"
-                      title: "Small Card"
-                      content: "Compact card with reduced padding."
-                    - from: card
-                      size: "md"
-                      title: "Medium Card"
-                      content: "Default card size."
-                    - from: card
-                      size: "lg"
-                      title: "Large Card"
-                      content: "Spacious card with extra padding."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Card Grid"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: cardGrid
-                      columns: "3"
-                      cards:
-                        - from: card
-                          title: "Card 1"
-                          content: "First card in a responsive grid layout."
-                        - from: card
-                          title: "Card 2"
-                          content: "Second card with different content."
-                        - from: card
-                          title: "Card 3"
-                          content: "Third card completing the row."
-                        - from: card
-                          title: "Card 4"
-                          content: "Fourth card wraps to next row."
-                        - from: card
-                          title: "Card 5"
-                          content: "Fifth card in the grid."
-                        - from: card
-                          title: "Card 6"
-                          content: "Sixth card fills the grid."
-
-            # ALERTS
-            - from: section
-              id: "alerts"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Alerts"
-                - from: paragraph
-                  children: "Contextual feedback messages for user actions and system events."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Alert Types"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: alert
-                      type: "info"
-                      message: "This is an informational alert message."
-                    - from: alert
-                      type: "success"
-                      message: "Operation completed successfully!"
-                    - from: alert
-                      type: "warning"
-                      message: "Please review this warning carefully."
-                    - from: alert
-                      type: "error"
-                      message: "An error occurred. Please try again."
-                    - from: alert
-                      type: "danger"
-                      message: "Critical error: System unavailable."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Alert Variants"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: alert
-                      variant: "filled"
-                      type: "info"
-                      message: "Filled variant with solid background."
-                    - from: alert
-                      variant: "outlined"
-                      type: "success"
-                      message: "Outlined variant with border."
-                    - from: alert
-                      variant: "soft"
-                      type: "warning"
-                      message: "Soft variant with subtle background."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Alerts with Custom Icons"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: alert
-                      type: "info"
-                      icon: "ℹ️"
-                      message: "Custom info icon"
-                    - from: alert
-                      type: "success"
-                      icon: "✅"
-                      message: "Custom success icon"
-                    - from: alert
-                      type: "warning"
-                      icon: "⚠️"
-                      message: "Custom warning icon"
-                    - from: alert
-                      type: "error"
-                      icon: "❌"
-                      message: "Custom error icon"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Dismissible Alerts"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: alert
-                      type: "info"
-                      dismissible: true
-                      message: "Click the × to dismiss this alert."
-                    - from: alert
-                      type: "success"
-                      dismissible: true
-                      message: "This success message can be dismissed."
-                    - from: alert
-                      type: "warning"
-                      dismissible: true
-                      message: "Warning that can be closed by user."
-
-            # BADGES
-            - from: section
-              id: "badges"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Badges"
-                - from: paragraph
-                  children: "Small count and label components for status, notifications, and metadata."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Badge Variants"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: badge
-                      text: "Default"
-                      variant: "default"
-                    - from: badge
-                      text: "Primary"
-                      variant: "primary"
-                    - from: badge
-                      text: "Secondary"
-                      variant: "secondary"
-                    - from: badge
-                      text: "Success"
-                      variant: "success"
-                    - from: badge
-                      text: "Warning"
-                      variant: "warning"
-                    - from: badge
-                      text: "Danger"
-                      variant: "danger"
-                    - from: badge
-                      text: "Info"
-                      variant: "info"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Badge Sizes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: badge
-                      text: "Small"
-                      variant: "primary"
-                      size: "sm"
-                    - from: badge
-                      text: "Medium"
-                      variant: "primary"
-                      size: "md"
-                    - from: badge
-                      text: "Large"
-                      variant: "primary"
-                      size: "lg"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Badge Shapes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: badge
-                      text: "Rounded"
-                      variant: "primary"
-                      rounded: true
-                    - from: badge
-                      text: "Dot"
-                      variant: "success"
-                      dot: true
-                    - from: badge
-                      text: "99+"
-                      variant: "danger"
-                      rounded: true
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Badges in Context"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: heading
-                      tag: "h4"
-                      level: 4
-                      children:
-                        - from: span
-                          children: "Inbox "
-                        - from: badge
-                          text: "12"
-                          variant: "primary"
-                    - from: heading
-                      tag: "h4"
-                      level: 4
-                      children:
-                        - from: span
-                          children: "Notifications "
-                        - from: badge
-                          text: "3"
-                          variant: "danger"
-                          dot: true
-                    - from: btnGroup
-                      children:
-                        - from: btn
-                          label: "Messages "
-                          children:
-                            - from: span
-                              children: "Messages "
-                            - from: badge
-                              text: "5"
-                              variant: "default"
-                              size: "sm"
-                        - from: btn
-                          label: "Profile "
-                          children:
-                            - from: span
-                              children: "Profile "
-                            - from: badge
-                              text: "New"
-                              variant: "success"
-                              size: "sm"
-
-            # AVATARS
-            - from: section
-              id: "avatars"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Avatars"
-                - from: paragraph
-                  children: "User profile images and initials with multiple sizes, shapes, and status indicators."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Avatar Sizes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: avatar
-                      size: "xs"
-                      name: "John Doe"
-                    - from: avatar
-                      size: "sm"
-                      name: "John Doe"
-                    - from: avatar
-                      size: "md"
-                      name: "John Doe"
-                    - from: avatar
-                      size: "lg"
-                      name: "John Doe"
-                    - from: avatar
-                      size: "xl"
-                      name: "John Doe"
-                    - from: avatar
-                      size: "xxl"
-                      name: "John Doe"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Avatar Shapes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: avatar
-                      size: "lg"
-                      name: "John Doe"
-                      shape: "circle"
-                    - from: avatar
-                      size: "lg"
-                      name: "John Doe"
-                      shape: "square"
-                    - from: avatar
-                      size: "lg"
-                      name: "John Doe"
-                      shape: "rounded"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Avatar with Images"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: avatar
-                      size: "lg"
-                      image: "https://api.dicebear.com/7.x/avataaars/svg?seed=John"
-                      name: "John Doe"
-                    - from: avatar
-                      size: "lg"
-                      image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Jane"
-                      name: "Jane Smith"
-                    - from: avatar
-                      size: "lg"
-                      image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
-                      name: "Bob Wilson"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Avatar with Status"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: avatar
-                      size: "lg"
-                      name: "John Doe"
-                      status: "online"
-                    - from: avatar
-                      size: "lg"
-                      name: "Jane Smith"
-                      status: "away"
-                    - from: avatar
-                      size: "lg"
-                      name: "Bob Wilson"
-                      status: "busy"
-                    - from: avatar
-                      size: "lg"
-                      name: "Alice Brown"
-                      status: "offline"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Avatar Group"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: div
-                      class: "avatar-group"
-                      children:
-                        - from: avatar
-                          size: "md"
-                          name: "John Doe"
-                        - from: avatar
-                          size: "md"
-                          name: "Jane Smith"
-                          image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Jane"
-                        - from: avatar
-                          size: "md"
-                          name: "Bob Wilson"
-                        - from: avatar
-                          size: "md"
-                          name: "Alice Brown"
-                          image: "https://api.dicebear.com/7.x/avataaars/svg?seed=Alice"
-                        - from: avatar
-                          size: "md"
-                          name: "Charlie Davis"
-                        - from: badge
-                          variant: "primary"
-                          text: "+3"
-                          size: "sm"
-
-            # DROPDOWNS
-            - from: section
-              id: "dropdowns"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Dropdowns"
-                - from: paragraph
-                  children: "Toggleable contextual menus for displaying lists of actions or links."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Basic Dropdown"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: dropdown
-                      trigger:
-                        - from: btn
-                          label: "Dropdown Menu"
-                          variant: "secondary"
-                      items:
-                        - from: dropdownItem
-                          label: "Action"
-                          href: "#action"
-                        - from: dropdownItem
-                          label: "Another action"
-                          href: "#another"
-                        - from: dropdownItem
-                          label: "Something else"
-                          href: "#else"
-                        - from: dropdownItem
-                          divider: true
-                        - from: dropdownItem
-                          label: "Separated link"
-                          href: "#separated"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Dropdown Variants"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: dropdown
-                      trigger:
-                        - from: btn
-                          label: "Primary"
-                          variant: "primary"
-                      items:
-                        - from: dropdownItem
-                          label: "Item 1"
-                        - from: dropdownItem
-                          label: "Item 2"
-                    - from: dropdown
-                      trigger:
-                        - from: btn
-                          label: "Danger"
-                          variant: "danger"
-                      items:
-                        - from: dropdownItem
-                          label: "Delete"
-                          href: "#delete"
-                        - from: dropdownItem
-                          label: "Archive"
-                          href: "#archive"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Dropdown with Sections"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: dropdown
-                      trigger:
-                        - from: btn
-                          label: "User Menu"
-                          variant: "ghost"
-                      items:
-                        - from: dropdownItem
-                          label: "Profile"
-                          href: "#profile"
-                        - from: dropdownItem
-                          label: "Settings"
-                          href: "#settings"
-                        - from: dropdownItem
-                          divider: true
-                        - from: dropdownItem
-                          label: "Sign out"
-                          href: "#logout"
-
-            # MODALS
-            - from: section
-              id: "modals"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Modals"
-                - from: paragraph
-                  children: "Dialog windows that overlay the main content for focused interactions."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Basic Modal (Open)"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: modal
-                      open: true
-                      title: "Modal Title"
-                      content:
-                        - from: paragraph
-                          children: "This is a basic modal dialog. It can contain any content including forms, text, and other components."
-                        - from: paragraph
-                          children: "Modals are useful for focused tasks that require user attention."
-                      footer:
-                        - from: btnGroup
-                          children:
-                            - from: btn
-                              label: "Cancel"
-                              variant: "ghost"
-                            - from: btn
-                              label: "Confirm"
-                              variant: "primary"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Modal Sizes"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: modal
-                      open: true
-                      size: "sm"
-                      title: "Small Modal"
-                      content:
-                        - from: paragraph
-                          children: "Small modal for simple confirmations."
-                      footer:
-                        - from: btnGroup
-                          children:
-                            - from: btn
-                              label: "Close"
-                              variant: "ghost"
-                    - from: modal
-                      open: true
-                      size: "md"
-                      title: "Medium Modal (Default)"
-                      content:
-                        - from: paragraph
-                          children: "Medium modal for standard content."
-                      footer:
-                        - from: btnGroup
-                          children:
-                            - from: btn
-                              label: "Close"
-                              variant: "ghost"
-                    - from: modal
-                      open: true
-                      size: "lg"
-                      title: "Large Modal"
-                      content:
-                        - from: paragraph
-                          children: "Large modal for complex forms and content."
-                      footer:
-                        - from: btnGroup
-                          children:
-                            - from: btn
-                              label: "Close"
-                              variant: "ghost"
-
-            # TABS
-            - from: section
-              id: "tabs"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Tabs"
-                - from: paragraph
-                  children: "Tabbed interfaces for organizing content into separate panes."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Basic Tabs"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: tabs
-                      tabs:
-                        - from: tab
-                          label: "Home"
-                          active: true
-                        - from: tab
-                          label: "Profile"
-                        - from: tab
-                          label: "Settings"
-                        - from: tab
-                          label: "Disabled"
-                          disabled: true
-                      panels:
-                        - from: tabPanel
-                          active: true
-                          content:
-                            - from: paragraph
-                              children: "Welcome to the home tab! This is the default active panel."
-                        - from: tabPanel
-                          content:
-                            - from: paragraph
-                              children: "Profile information goes here. You can put any content in tab panels."
-                        - from: tabPanel
-                          content:
-                            - from: paragraph
-                              children: "Settings panel with configuration options."
-                        - from: tabPanel
-                          content:
-                            - from: paragraph
-                              children: "This tab is disabled and cannot be selected."
-
-            # TOOLTIPS
-            - from: section
-              id: "tooltips"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Tooltips"
-                - from: paragraph
-                  children: "Small popovers that appear on hover or focus to provide additional context."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Basic Tooltips"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: tooltip
-                      trigger:
-                        - from: btn
-                          label: "Hover me (top)"
-                          variant: "secondary"
-                      content: "This is a tooltip on top!"
-                    - from: tooltip
-                      trigger:
-                        - from: btn
-                          label: "Hover me (right)"
-                          variant: "secondary"
-                      content: "Tooltip on the right side"
-                      placement: "right"
-                    - from: tooltip
-                      trigger:
-                        - from: btn
-                          label: "Hover me (bottom)"
-                          variant: "secondary"
-                      content: "Tooltip on the bottom"
-                      placement: "bottom"
-                    - from: tooltip
-                      trigger:
-                        - from: btn
-                          label: "Hover me (left)"
-                          variant: "secondary"
-                      content: "Tooltip on the left side"
-                      placement: "left"
-
-            # TABLES
-            - from: section
-              id: "tables"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Tables"
-                - from: paragraph
-                  children: "Data display components with sorting, pagination, and styling options."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Basic Table"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: table
-                      headers:
-                        - from: tr
-                          cells:
-                            - from: th
-                              label: "Name"
-                            - from: th
-                              label: "Email"
-                            - from: th
-                              label: "Role"
-                            - from: th
-                              label: "Status"
-                      rows:
-                        - from: tr
-                          cells:
-                            - from: td
-                              value: "John Doe"
-                            - from: td
-                              value: "john@example.com"
-                            - from: td
-                              value: "Admin"
-                            - from: td
-                              value:
-                                - from: badge
-                                  text: "Active"
-                                  variant: "success"
-                        - from: tr
-                          cells:
-                            - from: td
-                              value: "Jane Smith"
-                            - from: td
-                              value: "jane@example.com"
-                            - from: td
-                              value: "Editor"
-                            - from: td
-                              value:
-                                - from: badge
-                                  text: "Pending"
-                                  variant: "warning"
-                        - from: tr
-                          cells:
-                            - from: td
-                              value: "Bob Wilson"
-                            - from: td
-                              value: "bob@example.com"
-                            - from: td
-                              value: "Viewer"
-                            - from: td
-                              value:
-                                - from: badge
-                                  text: "Inactive"
-                                  variant: "secondary"
-
-            # NAVIGATION
-            - from: section
-              id: "navigation"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Navigation"
-                - from: paragraph
-                  children: "Navigation components for site structure and user orientation."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Navbar"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: navbar
-                      brand: "YMX App"
-                      brandHref: "#"
-                      links:
-                        - from: navLink
-                          href: "#home"
-                          label: "Home"
-                          active: true
-                        - from: navLink
-                          href: "#features"
-                          label: "Features"
-                        - from: navLink
-                          href: "#pricing"
-                          label: "Pricing"
-                        - from: navLink
-                          href: "#contact"
-                          label: "Contact"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Breadcrumb"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: breadcrumb
-                      items:
-                        - from: breadcrumbItem
-                          label: "Home"
-                          href: "#"
-                        - from: breadcrumbItem
-                          label: "Components"
-                          href: "#"
-                        - from: breadcrumbItem
-                          label: "Navigation"
-                          href: "#"
-                        - from: breadcrumbItem
-                          label: "Breadcrumb"
-                          active: true
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Pagination"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: pagination
-                      items:
-                        - from: paginationItem
-                          label: "Previous"
-                          disabled: true
-                        - from: paginationItem
-                          label: "1"
-                          active: true
-                        - from: paginationItem
-                          label: "2"
-                        - from: paginationItem
-                          label: "3"
-                        - from: paginationItem
-                          label: "Next"
-
-            # LAYOUT
-            - from: section
-              id: "layout"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Layout"
-                - from: paragraph
-                  children: "Layout components for building responsive page structures."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Container"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: container
-                      children:
-                        - from: paragraph
-                          children: "Default container with max-width and centered content."
-                    - from: container
-                      fluid: true
-                      children:
-                        - from: paragraph
-                          children: "Fluid container spanning full width."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Grid System"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: row
-                      children:
-                        - from: col
-                          size: 12
-                          md: 6
-                          lg: 4
-                          children:
-                            - from: card
-                              title: "col-12 col-md-6 col-lg-4"
-                              content: "Responsive column"
-                        - from: col
-                          size: 12
-                          md: 6
-                          lg: 4
-                          children:
-                            - from: card
-                              title: "col-12 col-md-6 col-lg-4"
-                              content: "Responsive column"
-                        - from: col
-                          size: 12
-                          md: 6
-                          lg: 4
-                          children:
-                            - from: card
-                              title: "col-12 col-md-6 col-lg-4"
-                              content: "Responsive column"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Flexbox"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: flexContainer
-                      direction: "row"
-                      justify: "justify-content-between"
-                      align: "align-items-center"
-                      children:
-                        - from: btn
-                          label: "Item 1"
-                          variant: "secondary"
-                        - from: btn
-                          label: "Item 2"
-                          variant: "secondary"
-                        - from: btn
-                          label: "Item 3"
-                          variant: "secondary"
-
-            # TYPOGRAPHY
-            - from: section
-              id: "typography"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Typography"
-                - from: paragraph
-                  children: "Text components for content hierarchy and readability."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Headings"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: heading
-                      tag: "h1"
-                      level: 1
-                      children: "Heading 1"
-                    - from: heading
-                      tag: "h2"
-                      level: 2
-                      children: "Heading 2"
-                    - from: heading
-                      tag: "h3"
-                      level: 3
-                      children: "Heading 3"
-                    - from: heading
-                      tag: "h4"
-                      level: 4
-                      children: "Heading 4"
-                    - from: heading
-                      tag: "h5"
-                      level: 5
-                      children: "Heading 5"
-                    - from: heading
-                      tag: "h6"
-                      level: 6
-                      children: "Heading 6"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Paragraph & Lead"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: paragraph
-                      children: "This is a regular paragraph with standard text styling. It demonstrates the default typography for body content."
-                    - from: paragraph
-                      lead: true
-                      children: "This is a lead paragraph. It stands out with larger text and is typically used for introductory content."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Code & Pre"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: paragraph
-                      children: "Inline code: "
-                      children:
-                        - from: code
-                          children: "const x = 42;"
-                    - from: pre
-                      children:
-                        - from: code
-                          children: |
-                            function greet(name) {
-                              return `Hello, ${name}!`;
-                            }
-                            
-                            console.log(greet("World"));
-
-            # FEEDBACK
-            - from: section
-              id: "feedback"
-              class: "showcase-section"
-              children:
-                - from: heading
-                  tag: "h2"
-                  level: 2
-                  children: "Feedback"
-                - from: paragraph
-                  children: "Components for communicating status and progress to users."
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Spinners"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: spinner
-                    - from: spinner
-                      size: "sm"
-                    - from: spinner
-                      size: "lg"
-                    - from: spinner
-                      color: "primary"
-                    - from: spinner
-                      color: "success"
-                    - from: spinner
-                      color: "warning"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Progress Bars"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: progress
-                      value: "25"
-                    - from: progress
-                      value: "50"
-                      variant: "success"
-                    - from: progress
-                      value: "75"
-                      variant: "warning"
-                    - from: progress
-                      value: "100"
-                      variant: "danger"
-                      label: "Complete"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Skeletons"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: skeleton
-                    - from: skeleton
-                      variant: "circle"
-                      width: "40px"
-                      height: "40px"
-                    - from: skeleton
-                      variant: "text"
-                      width: "80%"
-                    - from: skeleton
-                      variant: "text"
-                      width: "60%"
-
-                - from: heading
-                  tag: "h3"
-                  level: 3
-                  children: "Toasts"
-                - from: div
-                  class: "component-demo"
-                  children:
-                    - from: toast
-                      show: true
-                      type: "success"
-                      title: "Success!"
-                      message: "Your changes have been saved."
-                    - from: toast
-                      show: true
-                      type: "error"
-                      title: "Error"
-                      message: "Something went wrong. Please try again."
-                    - from: toast
-                      show: true
-                      type: "warning"
-                      title: "Warning"
-                      message: "Please review your input."
+        - from: formGroup
+          label: "Text Input"
+          id: "text-input"
+          input: input
+            placeholder: "Enter text..."
+        - from: formGroup
+          label: "Email"
+          id: "email-input"
+          input: input
+            type: "email"
+            placeholder: "email@example.com"
+        - from: formGroup
+          label: "Password"
+          id: "password-input"
+          input: input
+            type: "password"
+            placeholder: "********"
+        - from: formGroup
+          label: "Textarea"
+          id: "textarea-input"
+          input: textarea
+            placeholder: "Enter description..."
+            rows: 3
+        - from: formGroup
+          label: "Select"
+          id: "select-input"
+          input: select
+            children:
+              - from: option
+                value: "1"
+                label: "Option 1"
+              - from: option
+                value: "2"
+                label: "Option 2"
+              - from: option
+                value: "3"
+                label: "Option 3"
+    
+    - from: h2
+      children: "Cards"
+    - from: div
+      class: "component-showcase"
+      children:
+        - from: card
+          title: "Basic Card"
+          content: "This is a basic card with title and content."
+        - from: card
+          title: "Card with Footer"
+          content: "This card has a footer section."
+          footer: "Footer content here"
+        - from: cardGrid
+          cards:
+            - from: card
+              title: "Card 1"
+              content: "First card in grid"
+            - from: card
+              title: "Card 2"
+              content: "Second card in grid"
+            - from: card
+              title: "Card 3"
+              content: "Third card in grid"
+    
+    - from: h2
+      children: "Alerts"
+    - from: div
+      class: "component-showcase"
+      children:
+        - from: alert
+          type: "info"
+          message: "This is an informational alert"
+        - from: alert
+          type: "success"
+          message: "Operation completed successfully"
+        - from: alert
+          type: "warning"
+          message: "Please review this warning"
+        - from: alert
+          type: "error"
+          message: "An error occurred"
+    
+    - from: h2
+      children: "Badges"
+    - from: div
+      class: "component-showcase"
+      children:
+        - from: badge
+          text: "Default"
+          variant: "default"
+        - from: badge
+          text: "Primary"
+          variant: "primary"
+        - from: badge
+          text: "Success"
+          variant: "success"
+        - from: badge
+          text: "Warning"
+          variant: "warning"
+        - from: badge
+          text: "Danger"
+          variant: "danger"
+    
+    - from: h2
+      children: "Alerts with Icons"
+    - from: div
+      class: "component-showcase"
+      children:
+        - from: alert
+          type: "info"
+          icon: "ℹ️"
+          message: "Informational message with icon"
+        - from: alert
+          type: "success"
+          icon: "✅"
+          message: "Success with checkmark"
+        - from: alert
+          type: "warning"
+          icon: "⚠️"
+          message: "Warning with warning sign"
+        - from: alert
+          type: "error"
+          icon: "❌"
+          message: "Error with X mark"

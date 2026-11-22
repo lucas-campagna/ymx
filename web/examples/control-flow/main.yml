@@ -1,7 +1,21 @@
 # Control Flow Example
 # Demonstrates $if, $when, and conditional rendering
 
-_use: components
+# Card component
+card:
+  from: div
+  class: "card"
+  children:
+    - from: h3
+      children: "{{title}}"
+    - from: p
+      children: "{{content}}"
+
+# Status badge
+badge:
+  from: span
+  class: "badge badge-{{type || 'default'}}"
+  children: "{{label}}"
 
 # Main component demonstrating control flow
 main:

@@ -1,8 +1,21 @@
 # Hello World Example
-# This demonstrates basic YMX syntax with multi-file components
+# This demonstrates basic YMX syntax
 
-# Import components from components.yml
-_use: components
+# Define a reusable card component
+card:
+  from: div
+  class: "card"
+  children:
+    - from: h2
+      children: "{{title}}"
+    - from: p
+      children: "{{message}}"
+
+# Define a button component
+button:
+  from: button
+  class: "btn btn-{{variant || 'primary'}}"
+  children: "{{label}}"
 
 # Main component - this is what gets rendered
 main:
