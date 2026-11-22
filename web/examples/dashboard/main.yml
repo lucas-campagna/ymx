@@ -79,26 +79,37 @@ metricCards:
 
 # Chart data
 revenueChartData:
-  labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-  datasets:
-    - label: "Revenue"
-      data: [45000, 52000, 48000, 61000, 55000, 67000, 72000, 69000, 78000, 82000, 85000, 91000]
-      borderColor: "#3b82f6"
-      backgroundColor: "rgba(59, 130, 246, 0.1)"
+  type: "line"
+  data:
+    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    datasets:
+      - label: "Revenue"
+        data: [45000, 52000, 48000, 61000, 55000, 67000, 72000, 69000, 78000, 82000, 85000, 91000]
+        borderColor: "#3b82f6"
+        backgroundColor: "rgba(59, 130, 246, 0.1)"
+        fill: true
+        tension: 0.4
 
 acquisitionChartData:
-  labels: ["Organic", "Direct", "Referral", "Social", "Email", "Paid"]
-  datasets:
-    - label: "Users"
-      data: [12500, 8200, 3400, 5600, 2100, 4300]
-      backgroundColor: ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ef4444", "#6366f1"]
+  type: "bar"
+  data:
+    labels: ["Organic", "Direct", "Referral", "Social", "Email", "Paid"]
+    datasets:
+      - label: "Users"
+        data: [12500, 8200, 3400, 5600, 2100, 4300]
+        backgroundColor: ["#3b82f6", "#8b5cf6", "#10b981", "#f59e0b", "#ef4444", "#6366f1"]
+        borderRadius: 4
 
 deviceChartData:
-  labels: ["Desktop", "Mobile", "Tablet"]
-  datasets:
-    - label: "Sessions"
-      data: [65, 28, 7]
-      backgroundColor: ["#3b82f6", "#8b5cf6", "#10b981"]
+  type: "pie"
+  data:
+    labels: ["Desktop", "Mobile", "Tablet"]
+    datasets:
+      - label: "Sessions"
+        data: [65, 28, 7]
+        backgroundColor: ["#3b82f6", "#8b5cf6", "#10b981"]
+        borderWidth: 2
+        borderColor: "#ffffff"
 
 # Data table
 recentOrdersHeaders:
@@ -248,6 +259,40 @@ quickActions:
       variant: "ghost"
       icon: "⚙️"
 
+# Table toolbar config
+tableSearch:
+  placeholder: "Search orders..."
+  "@input": "onOrderSearch($event.target.value)"
+
+tableFilters:
+  - from: select
+    class: "form-select form-select-sm"
+    "@change": "onStatusFilter($event.target.value)"
+    children:
+      - from: option
+        value: ""
+        children: "All Statuses"
+      - from: option
+        value: "completed"
+        children: "Completed"
+      - from: option
+        value: "pending"
+        children: "Pending"
+      - from: option
+        value: "processing"
+        children: "Processing"
+      - from: option
+        value: "cancelled"
+        children: "Cancelled"
+
+tableExport:
+  - btn:
+      label: "Export CSV"
+      variant: "outline"
+      size: "sm"
+      icon: "📥"
+      "@click": "exportCSV()"
+
 # Main entry point
 main:
   from: dashboardContainer
@@ -307,6 +352,7 @@ main:
                         - chartContainer:
                             id: "revenueChart"
                             height: "300px"
+                            chartData: "${revenueChartData}"
                 
                 - from: div
                   class: "dashboard-grid"
@@ -320,6 +366,7 @@ main:
                               - chartContainer:
                                   id: "acquisitionChart"
                                   height: "280px"
+                                  chartData: "${acquisitionChartData}"
                     - from: div
                       class: "chart-wrapper"
                       children:
@@ -329,6 +376,7 @@ main:
                               - chartContainer:
                                   id: "deviceChart"
                                   height: "280px"
+                                  chartData: "${deviceChartData}"
                 
                 - from: div
                   class: "dashboard-section"
@@ -350,7 +398,9 @@ main:
                         title: "Recent Orders"
                         headers: "${recentOrdersHeaders}"
                         rows: "${recentOrdersRows}"
-                        actions: ""
+                        search: "${tableSearch}"
+                        filters: "${tableFilters}"
+                        export: "${tableExport}"
                         page: 1
                         totalPages: 3
                 

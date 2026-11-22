@@ -13,12 +13,19 @@ sidebar:
     - from: div
       class: "sidebar-header"
       children:
-        - from: h2
-          class: "sidebar-title"
-          children: "${title || 'Dashboard'}"
+        - from: div
+          class: "sidebar-brand"
+          children:
+            - from: div
+              class: "brand-icon"
+              children: "📊"
+            - from: span
+              class: "brand-text ${collapsed ? 'hidden' : ''}"
+              children: "${title || 'YMX Dashboard'}"
         - from: button
           class: "sidebar-toggle"
           "@click": "collapsed = !collapsed"
+          aria-label: "${collapsed ? 'Expand sidebar' : 'Collapse sidebar'}"
           children: "${collapsed ? '→' : '←'}"
     - from: nav
       class: "sidebar-nav"
@@ -72,7 +79,7 @@ mainContent:
 
 grid:
   from: div
-  class: "grid grid-${cols || 4} gap-${gap || 4} ${class || ''}"
+  class: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-${cols || 4} gap-${gap || 4} ${class || ''}"
   children: "${children}"
 
 gridItem:
@@ -116,6 +123,26 @@ chartContainer:
       id: "${id}"
       width: "${width || 400}"
       height: "${height || 200}"
+      data-type: "${type || 'line'}"
+      data-data: "${chartData || ''}"
+    - chartTooltip:
+        id: "${id}-tooltip"
+        class: "hidden"
+
+chartTooltip:
+  from: div
+  class: "chart-tooltip ${class || ''}"
+  style: "${style || ''}"
+  children:
+    - from: div
+      class: "tooltip-title"
+      children: "${title}"
+    - from: div
+      class: "tooltip-body"
+      children: "${content}"
+    - from: div
+      class: "tooltip-footer"
+      children: "${footer}"
 
 chartLegend:
   from: div
@@ -149,6 +176,10 @@ dataTable:
         - from: div
           class: "table-actions"
           children: "${actions}"
+    - tableToolbar:
+        search: "${search}"
+        filters: "${filters}"
+        export: "${export}"
     - from: table
       class: "data-table"
       children:
@@ -174,6 +205,26 @@ dataTable:
           disabled: "${page >= totalPages}"
           "@click": "nextPage()"
           children: "Next"
+
+tableToolbar:
+  from: div
+  class: "table-toolbar"
+  children:
+    - from: div
+      class: "toolbar-search"
+      children:
+        - from: input
+          type: "search"
+          class: "form-control form-control-sm"
+          placeholder: "Search..."
+          value: "${search || ''}"
+          "@input": "onSearch($event.target.value)"
+    - from: div
+      class: "toolbar-filters"
+      children: "${filters}"
+    - from: div
+      class: "toolbar-export"
+      children: "${export}"
 
 tableHeader:
   from: th

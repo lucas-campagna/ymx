@@ -3,67 +3,86 @@
 # Buttons
 btn:
   from: button
-  class: "btn btn-${variant || 'primary'} btn-${size || 'md'} ${block ? 'btn-block' : ''} ${disabled ? 'disabled' : ''}"
+  class: "btn btn-${variant || 'primary'} btn-${size || 'md'} ${block ? 'btn-block' : ''} ${disabled ? 'disabled' : ''} ${class || ''}"
   disabled: "${disabled || false}"
   children: "${label}"
 
 iconBtn:
   from: button
-  class: "icon-btn ${variant || ''}"
+  class: "btn btn-icon ${variant || ''} ${class || ''}"
   children: "${icon}"
 
 btnGroup:
   from: div
-  class: "btn-group"
+  class: "btn-group ${vertical ? 'btn-group-vertical' : ''} ${class || ''}"
   children: "${children}"
 
 # Forms
 input:
   from: input
   type: "${type || 'text'}"
+  class: "form-control ${invalid ? 'is-invalid' : ''} ${class || ''}"
   placeholder: "${placeholder || ''}"
   value: "${value || ''}"
-  class: "form-input ${invalid ? 'invalid' : ''}"
+  id: "${id}"
+  name: "${name}"
   disabled: "${disabled || false}"
+  required: "${required || false}"
 
 textarea:
   from: textarea
+  class: "form-control ${class || ''}"
   placeholder: "${placeholder || ''}"
-  value: "${value || ''}"
-  class: "form-textarea"
-  rows: "${rows || 4}"
+  rows: "${rows || 3}"
+  id: "${id}"
+  name: "${name}"
+  disabled: "${disabled || false}"
+  required: "${required || false}"
+  children: "${children}"
 
 select:
   from: select
-  class: "form-select"
+  class: "form-select ${class || ''}"
+  id: "${id}"
+  name: "${name}"
+  disabled: "${disabled || false}"
+  required: "${required || false}"
   children: "${options}"
 
 option:
   from: option
   value: "${value}"
+  disabled: "${disabled || false}"
   children: "${label}"
 
 formGroup:
   from: div
-  class: "form-group"
+  class: "form-group ${class || ''}"
   children:
     - from: label
-      children: "${label}"
+      class: "form-label"
       for: "${id}"
+      children: "${label}"
     - from: "${input}"
-    - from: span
-      class: "error-message"
+    - from: div
+      class: "form-text"
+      children: "${help || ''}"
+    - from: div
+      class: "invalid-feedback"
       children: "${error || ''}"
 
 checkbox:
   from: div
-  class: "form-check"
+  class: "form-check ${class || ''}"
   children:
     - from: input
       type: "checkbox"
       class: "form-check-input"
-      checked: "${checked || false}"
       id: "${id}"
+      name: "${name}"
+      value: "${value || 'on'}"
+      checked: "${checked || false}"
+      disabled: "${disabled || false}"
     - from: label
       class: "form-check-label"
       for: "${id}"
@@ -71,15 +90,16 @@ checkbox:
 
 radio:
   from: div
-  class: "form-check"
+  class: "form-check ${class || ''}"
   children:
     - from: input
       type: "radio"
       class: "form-check-input"
       name: "${name}"
       value: "${value}"
-      checked: "${checked || false}"
       id: "${id}"
+      checked: "${checked || false}"
+      disabled: "${disabled || false}"
     - from: label
       class: "form-check-label"
       for: "${id}"
@@ -87,14 +107,16 @@ radio:
 
 switch:
   from: div
-  class: "form-check form-switch"
+  class: "form-check form-switch ${class || ''}"
   children:
     - from: input
       type: "checkbox"
       class: "form-check-input"
       role: "switch"
-      checked: "${checked || false}"
       id: "${id}"
+      name: "${name}"
+      checked: "${checked || false}"
+      disabled: "${disabled || false}"
     - from: label
       class: "form-check-label"
       for: "${id}"
@@ -103,12 +125,13 @@ switch:
 # Cards
 card:
   from: div
-  class: "card"
+  class: "card ${class || ''}"
   children:
     - from: div
       class: "card-header"
       children:
         - from: h3
+          class: "card-title"
           children: "${title}"
         - from: span
           class: "card-action"
@@ -143,7 +166,7 @@ cardGrid:
 # Alerts
 alert:
   from: div
-  class: "alert alert-${type || 'info'} ${dismissible ? 'alert-dismissible' : ''}"
+  class: "alert alert-${type || 'info'} ${dismissible ? 'alert-dismissible' : ''} ${class || ''}"
   children:
     - from: span
       class: "alert-icon"
@@ -152,7 +175,7 @@ alert:
       class: "alert-message"
       children: "${message}"
     - from: button
-      class: "alert-close"
+      class: "btn-close"
       children: "×"
 
 alertIcon:
@@ -167,30 +190,26 @@ alertMessage:
 
 alertClose:
   from: button
-  class: "alert-close"
+  class: "btn-close"
   children: "×"
 
 # Badges
 badge:
   from: span
-  class: "badge badge-${variant || 'default'}"
+  class: "badge badge-${variant || 'default'} ${class || ''}"
   children: "${text}"
 
 # Avatars
 avatar:
   from: div
-  class: "avatar avatar-${size || 'md'}"
+  class: "avatar avatar-${size || 'md'} ${class || ''}"
   style: "${image ? 'background-image: url(' + image + ')' : ''}"
-  children: "${avatarInitials.initials || ''}"
-
-avatarInitials:
-  name: "${name}"
-  initials: "${name ? name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2) : '?'}"
+  children: "${initials || ''}"
 
 # Dropdowns
 dropdown:
   from: div
-  class: "dropdown"
+  class: "dropdown ${class || ''}"
   children:
     - from: button
       class: "dropdown-toggle"
@@ -218,18 +237,20 @@ dropdownItem:
 # Modals
 modal:
   from: div
-  class: "modal-overlay ${open ? 'open' : ''}"
+  class: "modal-overlay ${open ? 'show' : ''} ${class || ''}"
   children:
     - from: div
-      class: "modal-container"
+      class: "modal ${size || ''} ${class || ''}"
       children:
         - from: div
           class: "modal-header"
           children:
             - from: h3
+              class: "modal-title"
               children: "${title}"
             - from: button
-              class: "modal-close"
+              class: "btn-close"
+              "@click": "closeModal"
               children: "×"
         - from: div
           class: "modal-body"
@@ -243,9 +264,11 @@ modalHeader:
   class: "modal-header"
   children:
     - from: h3
+      class: "modal-title"
       children: "${title}"
     - from: button
-      class: "modal-close"
+      class: "btn-close"
+      "@click": "closeModal"
       children: "×"
 
 modalBody:
@@ -261,7 +284,7 @@ modalFooter:
 # Tabs
 tabs:
   from: div
-  class: "tabs"
+  class: "tabs ${class || ''}"
   children:
     - from: div
       class: "tab-list"
@@ -279,7 +302,7 @@ tabList:
 
 tab:
   from: button
-  class: "tab ${active ? 'active' : ''}"
+  class: "tab ${active ? 'active' : ''} ${class || ''}"
   role: "tab"
   children: "${label}"
 
@@ -290,14 +313,14 @@ tabPanels:
 
 tabPanel:
   from: div
-  class: "tab-panel ${active ? 'active' : ''}"
+  class: "tab-panel ${active ? 'active' : ''} ${class || ''}"
   role: "tabpanel"
   children: "${content}"
 
 # Tooltips
 tooltip:
   from: div
-  class: "tooltip"
+  class: "tooltip ${class || ''}"
   children:
     - from: span
       class: "tooltip-trigger"
@@ -319,7 +342,7 @@ tooltipContent:
 # Tables
 table:
   from: table
-  class: "data-table"
+  class: "table ${class || ''}"
   children:
     - from: thead
       children:
@@ -330,28 +353,34 @@ table:
 
 thead:
   from: thead
+  class: "${class || ''}"
   children: "${children}"
 
 tbody:
   from: tbody
+  class: "${class || ''}"
   children: "${children}"
 
 tr:
   from: tr
+  class: "${class || ''}"
   children: "${cells}"
 
 th:
   from: th
-  children: "${label}"
+  scope: "${scope || 'col'}"
+  class: "${class || ''}"
+  children: "${children}"
 
 td:
   from: td
-  children: "${value}"
+  class: "${class || ''}"
+  children: "${children}"
 
 # Navigation
 navbar:
   from: nav
-  class: "navbar"
+  class: "navbar ${class || ''}"
   children:
     - from: a
       class: "navbar-brand"
@@ -363,7 +392,7 @@ navbar:
 
 navLink:
   from: a
-  class: "nav-link"
+  class: "nav-link ${active ? 'active' : ''}"
   href: "${href || '#'}"
   children: "${label}"
 
@@ -405,53 +434,53 @@ paginationItem:
 # Layout
 container:
   from: div
-  class: "container"
+  class: "container ${class || ''}"
   children: "${children}"
 
 row:
   from: div
-  class: "row"
+  class: "row ${class || ''}"
   children: "${children}"
 
 col:
   from: div
-  class: "col-${size || 12} col-md-${md || 6} col-lg-${lg || 4}"
+  class: "col-${size || 12} col-md-${md || 6} col-lg-${lg || 4} ${class || ''}"
   children: "${children}"
 
 flexContainer:
   from: div
-  class: "flex ${direction || 'row'} ${wrap || 'wrap'} ${justify || ''} ${align || ''} gap-${gap || 4}"
+  class: "d-flex flex-${direction || 'row'} flex-${wrap || 'wrap'} ${justify || ''} ${align || ''} gap-${gap || 4} ${class || ''}"
   children: "${children}"
 
 flexItem:
   from: div
-  class: "flex-item ${grow || ''} ${shrink || ''} ${basis || ''}"
+  class: "flex-item ${grow || ''} ${shrink || ''} ${basis || ''} ${class || ''}"
   children: "${children}"
 
 gridContainer:
   from: div
-  class: "grid grid-${cols || 3} gap-${gap || 4}"
+  class: "grid grid-${cols || 3} gap-${gap || 4} ${class || ''}"
   children: "${children}"
 
 gridItem:
   from: div
-  class: "grid-item"
+  class: "grid-item ${class || ''}"
   children: "${content}"
 
 # Typography
 heading:
   from: "${tag || 'h1'}"
-  class: "heading-${level || 1}"
+  class: "heading-${level || 1} ${class || ''}"
   children: "${children}"
 
 paragraph:
   from: p
-  class: "${lead ? 'lead' : ''}"
+  class: "${lead ? 'lead' : ''} ${class || ''}"
   children: "${children}"
 
 blockquote:
   from: blockquote
-  class: "blockquote"
+  class: "blockquote ${class || ''}"
   children:
     - from: p
       class: "blockquote-text"
@@ -462,12 +491,12 @@ blockquote:
 
 code:
   from: code
-  class: "inline-code"
+  class: "inline-code ${class || ''}"
   children: "${children}"
 
 pre:
   from: pre
-  class: "code-block"
+  class: "code-block ${class || ''}"
   children:
     - from: code
       children: "${children}"
@@ -475,26 +504,27 @@ pre:
 # Lists
 ul:
   from: ul
-  class: "${listClass || ''}"
+  class: "${listClass || ''} ${class || ''}"
   children: "${children}"
 
 ol:
   from: ol
-  class: "${listClass || ''}"
+  class: "${listClass || ''} ${class || ''}"
   children: "${children}"
 
 li:
   from: li
+  class: "${class || ''}"
   children: "${children}"
 
 listGroup:
   from: div
-  class: "list-group"
+  class: "list-group ${class || ''}"
   children: "${children}"
 
 listGroupItem:
   from: div
-  class: "list-group-item ${active ? 'active' : ''} ${disabled ? 'disabled' : ''}"
+  class: "list-group-item ${active ? 'active' : ''} ${disabled ? 'disabled' : ''} ${class || ''}"
   children: "${children}"
 
 # Media
@@ -506,7 +536,7 @@ img:
 
 figure:
   from: figure
-  class: "figure"
+  class: "figure ${class || ''}"
   children:
     - from: img
       src: "${src}"
@@ -518,31 +548,31 @@ figure:
 
 figcaption:
   from: figcaption
-  class: "figure-caption"
+  class: "figure-caption ${class || ''}"
   children: "${children}"
 
 # Utilities
 divider:
   from: hr
-  class: "divider"
+  class: "divider ${class || ''}"
 
 spacer:
   from: div
-  class: "spacer spacer-${size || 'md'}"
+  class: "spacer spacer-${size || 'md'} ${class || ''}"
 
 badge:
   from: span
-  class: "badge badge-${variant || 'default'}"
-  children: "${text}"
+  class: "badge badge-${variant || 'default'} ${class || ''}"
+  children: "${children}"
 
 alert:
   from: div
-  class: "alert alert-${type || 'info'}"
+  class: "alert alert-${type || 'info'} ${class || ''}"
   children: "${message}"
 
 tooltip:
   from: div
-  class: "tooltip"
+  class: "tooltip ${class || ''}"
   children:
     - from: span
       class: "tooltip-trigger"
@@ -553,7 +583,7 @@ tooltip:
 
 popover:
   from: div
-  class: "popover"
+  class: "popover ${class || ''}"
   children:
     - from: div
       class: "popover-header"
@@ -565,7 +595,7 @@ popover:
 # Feedback
 spinner:
   from: div
-  class: "spinner ${size || ''} ${color || ''}"
+  class: "spinner ${size || ''} ${color || ''} ${class || ''}"
   role: "status"
   children:
     - from: span
@@ -574,7 +604,7 @@ spinner:
 
 progress:
   from: div
-  class: "progress"
+  class: "progress ${class || ''}"
   children:
     - from: div
       class: "progress-bar ${variant || ''}"
@@ -587,12 +617,12 @@ progress:
 
 skeleton:
   from: div
-  class: "skeleton ${variant || ''}"
+  class: "skeleton ${variant || ''} ${class || ''}"
   style: "width: ${width || '100%'}; height: ${height || '1rem'};"
 
 toast:
   from: div
-  class: "toast ${type || ''} ${show ? 'show' : ''}"
+  class: "toast ${type || ''} ${show ? 'show' : ''} ${class || ''}"
   role: "alert"
   aria-live: "assertive"
   aria-atomic: "true"

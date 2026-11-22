@@ -2,7 +2,7 @@ _use: components
 
 # Main entry point - builds a complete example page
 main:
-  from: pgPage
+  from: page
   header:
     - from: navbar
       brand: "YMX Layouts"
@@ -28,7 +28,7 @@ main:
             - from: navLink
               href: "#contact"
               children: "Contact"
-  main:
+  content:
     # 1. Hero Section
     - from: section
       class: "hero-section"
@@ -222,52 +222,41 @@ main:
                 - from: colMd
                   size: "4"
                   children:
-                    - from: card
-                      class: "h-100 pricing-card"
+                    - from: pricingCard
                       header:
                         - from: h3
                           class: "card-title text-center py-3"
                           children: "Starter"
-                      body:
-                        - from: div
-                          class: "price text-center my-3"
+                      price: 0
+                      period: "month"
+                      features:
+                        - from: li
+                          class: "mb-2"
                           children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
                             - from: span
-                              class: "amount display-4 fw-bold"
-                              children: "\\$0"
-                            - from: span
-                              class: "period text-muted"
-                              children: "/month"
-                        - from: ul
-                          class: "list-unstyled mb-4"
+                              children: "Up to 5 projects"
+                        - from: li
+                          class: "mb-2"
                           children:
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Up to 5 projects"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Basic components"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Community support"
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "Basic components"
+                        - from: li
+                          class: "mb-2"
+                          children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "Community support"
                       footer:
                         - from: btnOutline
                           variant: "primary"
@@ -276,8 +265,7 @@ main:
                 - from: colMd
                   size: "4"
                   children:
-                    - from: card
-                      class: "h-100 pricing-card border-primary"
+                    - from: pricingCard
                       header:
                         - from: div
                           class: "bg-primary text-white text-center py-3"
@@ -289,55 +277,45 @@ main:
                               variant: "light"
                               class: "mt-2"
                               children: "Most Popular"
-                      body:
-                        - from: div
-                          class: "price text-center my-3"
+                      price: 29
+                      period: "month"
+                      features:
+                        - from: li
+                          class: "mb-2"
                           children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
                             - from: span
-                              class: "amount display-4 fw-bold"
-                              children: "\\$29"
-                            - from: span
-                              class: "period text-muted"
-                              children: "/month"
-                        - from: ul
-                          class: "list-unstyled mb-4"
+                              children: "Unlimited projects"
+                        - from: li
+                          class: "mb-2"
                           children:
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Unlimited projects"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "All components"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Priority support"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Custom components"
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "All components"
+                        - from: li
+                          class: "mb-2"
+                          children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "Priority support"
+                        - from: li
+                          class: "mb-2"
+                          children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "Custom components"
                       footer:
                         - from: btnPrimary
                           block: true
@@ -345,61 +323,50 @@ main:
                 - from: colMd
                   size: "4"
                   children:
-                    - from: card
-                      class: "h-100 pricing-card"
+                    - from: pricingCard
                       header:
                         - from: h3
                           class: "card-title text-center py-3"
                           children: "Enterprise"
-                      body:
-                        - from: div
-                          class: "price text-center my-3"
+                      price: 99
+                      period: "month"
+                      features:
+                        - from: li
+                          class: "mb-2"
                           children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
                             - from: span
-                              class: "amount display-4 fw-bold"
-                              children: "\\$99"
-                            - from: span
-                              class: "period text-muted"
-                              children: "/month"
-                        - from: ul
-                          class: "list-unstyled mb-4"
+                              children: "Unlimited everything"
+                        - from: li
+                          class: "mb-2"
                           children:
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Unlimited everything"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Dedicated support"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "Custom integrations"
-                            - from: li
-                              class: "mb-2"
-                              children:
-                                - from: badge
-                                  variant: "success"
-                                  class: "me-2"
-                                  children: "✓"
-                                - from: span
-                                  children: "SLA guarantee"
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "Dedicated support"
+                        - from: li
+                          class: "mb-2"
+                          children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "Custom integrations"
+                        - from: li
+                          class: "mb-2"
+                          children:
+                            - from: badge
+                              variant: "success"
+                              class: "me-2"
+                              children: "✓"
+                            - from: span
+                              children: "SLA guarantee"
                       footer:
                         - from: btnOutline
                           variant: "secondary"
@@ -573,7 +540,7 @@ main:
                               children: "All layout components use semantic HTML5 elements for better accessibility and SEO. The page structure uses <code><header></code>, <code><main></code>, <code><footer></code>, <code><section></code>, <code><article></code>, and <code><aside></code> elements."
                             - from: blockquote
                               quote: "Semantic HTML gives meaning to your content, making it accessible to everyone including screen readers and search engines."
-                              cite: "— Web Accessibility Guidelines"
+                              cite: "&mdash; Web Accessibility Guidelines"
                             - from: h2
                               children: "Responsive Grid System"
                             - from: p
@@ -969,4 +936,4 @@ main:
               children:
                 - from: p
                   class: "text-muted mb-0"
-                  children: "© 2024 YMX Layouts. All rights reserved. Built with YMX."
+                  children: "&copy; 2024 YMX Layouts. All rights reserved. Built with YMX."

@@ -2,54 +2,55 @@
 # Reusable layout primitives for building HTML pages
 
 # =============================================================================
-# Page Structure (prefix with pg to avoid HTML tag conflicts)
+# Page Structure (avoid using `from: main` in component defs - conflicts with entry point)
 # =============================================================================
 
-pgPage:
+page:
   from: div
-  class: "pg-page"
+  class: "page"
   children:
-    - from: pgHeader
-      class: "pg-header"
+    - from: header
+      class: "page-header {{headerClass}}"
       children: "{{header}}"
-    - from: pgMain
-      class: "pg-main"
-      children: "{{main}}"
-    - from: pgFooter
-      class: "pg-footer"
+    - from: div
+      class: "page-main {{mainClass}}"
+      role: "main"
+      children: "{{content}}"
+    - from: footer
+      class: "page-footer {{footerClass}}"
       children: "{{footer}}"
 
-pgHeader:
+header:
   from: header
   class: "{{class}}"
   children: "{{children}}"
 
-pgNav:
+nav:
   from: nav
   class: "{{class}}"
   children: "{{children}}"
 
-pgMain:
+main:
   from: main
   class: "{{class}}"
   children: "{{children}}"
 
-pgFooter:
+footer:
   from: footer
   class: "{{class}}"
   children: "{{children}}"
 
-pgSection:
+section:
   from: section
   class: "{{class}}"
   children: "{{children}}"
 
-pgArticle:
+article:
   from: article
   class: "{{class}}"
   children: "{{children}}"
 
-pgAside:
+aside:
   from: aside
   class: "{{class}}"
   children: "{{children}}"
@@ -626,6 +627,29 @@ popover:
     - from: div
       class: "popover-body"
       children: "{{content}}"
+
+# =============================================================================
+# Pricing Card (specialized for pricing display)
+# =============================================================================
+
+pricingCard:
+  from: card
+  class: "pricing-card {{class}}"
+  header: "{{header}}"
+  body:
+    - from: div
+      class: "price text-center my-3"
+      children:
+        - from: span
+          class: "amount display-4 fw-bold"
+          children: "$${{price}}"
+        - from: span
+          class: "period text-muted"
+          children: "/{{period || 'month'}}"
+    - from: ul
+      class: "list-unstyled mb-4"
+      children: "{{features}}"
+  footer: "{{footer}}"
 
 # =============================================================================
 # Icon (utility for feature cards, etc.)
