@@ -26,27 +26,32 @@
         </div>
         <div class="header-center">
             <select class="project-selector" id="project-selector" aria-label="Select example project">
-                <option value="">Select an example...</option>
-                <optgroup label="Getting Started">
-                    <option value="hello-world">Hello World</option>
-                    <option value="components-basics">Components Basics</option>
-                    <option value="control-flow">Control Flow ($if, $when)</option>
+                <optgroup label="Core Rules (1-8)">
+                    <option value="01-components-basics" selected>01 Components & Arguments</option>
+                    <option value="02-inline-calls">02 Inline Calls $name(...)</option>
+                    <option value="03-positional-args">03 Positional Args $0, $1...</option>
+                    <option value="04-templates">04 Templates $name & Chaining</option>
+                    <option value="05-from-dispatch">05 from Dispatch</option>
+                    <option value="06-math">06 Math ${...}</option>
+                    <option value="07-shortcut">07 Shortcut</option>
+                    <option value="08-extra-ignored">08 Extra Args Ignored</option>
                 </optgroup>
-                <optgroup label="Data & Math">
-                    <option value="math-expressions">Math Expressions</option>
-                    <option value="string-manipulation">String Manipulation</option>
-                    <option value="map-reduce">$map / $reduce</option>
+                <optgroup label="Rules 9-14">
+                    <option value="09-required-props">09 Required Props</option>
+                    <option value="10-three-step-pipeline">10 Three-Step Pipeline</option>
+                    <option value="11-array-map">11 Array Map</option>
+                    <option value="12-array-reduce">12 Array Reduce ($last)</option>
+                    <option value="13-both-arrays">13 Both Arrays</option>
+                    <option value="14-builtins-map-reduce">14 Builtins $map $reduce $merge</option>
                 </optgroup>
-                <optgroup label="Components & Layouts">
-                    <option value="component-library">Component Library</option>
-                    <option value="html-layouts">HTML Layouts (Grid, Cards, Forms)</option>
-                    <option value="responsive-grid">Responsive Grid</option>
-                </optgroup>
-                <optgroup label="Advanced">
-                    <option value="pdf-generation">PDF Generation (Header/Footer)</option>
-                    <option value="alpine-app">Alpine.js Web App</option>
-                    <option value="todo-app">Todo App</option>
-                    <option value="dashboard">Dashboard</option>
+                <optgroup label="Rules 15-22">
+                    <option value="15-optional-props">15 Optional Props (?) & Merge</option>
+                    <option value="16-math-shorthand">16 Math Shorthand ($)</option>
+                    <option value="17-shell-components">17 Shell (sh, pw)</option>
+                    <option value="18-html-renderer">18 HTML Renderer</option>
+                    <option value="19-ipc-components">19 IPC (_use)</option>
+                    <option value="20-brace-calls">20 Brace Calls $name{...}</option>
+                    <option value="21-all-rules">21 All Rules Demo</option>
                 </optgroup>
             </select>
         </div>
@@ -68,6 +73,10 @@
                 </div>
             </div>
             <div class="file-tree" id="file-tree"></div>
+            <div class="project-readme" id="project-readme" style="display: none;">
+                <div class="readme-header">README</div>
+                <div class="readme-content" id="readme-content"></div>
+            </div>
         </aside>
 
         <div class="editor-container">
