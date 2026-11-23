@@ -1428,29 +1428,44 @@ async function loadExampleProject(projectKey) {
     // Clear example projects from virtual filesystem
     clearExampleProjects();
     
-    const url = exampleProjects[projectKey];
-    console.log('Fetching URL:', url);
+    const baseUrl = '/examples/' + projectKey + '/';
+    console.log('Loading project from:', baseUrl);
     updateStatus('Loading example...');
     
     try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error('Failed to load example');
+        // First, try to get directory listing to find all files
+        const files = await fetchProjectFiles(baseUrl);
+        console.log('Found files:', files);
+        
+        if (files.length === 0) {
+            throw new Error('No files found in project');
         }
-        const content = await response.text();
-        console.log('Fetched content length:', content.length);
         
-        // Add file to virtual filesystem (inside examples folder)
-        const filePath = '/examples/' + projectKey + '/main.yml';
-        fs.createFile(filePath, content);
-        console.log('Created file:', filePath);
+        // Fetch all files
+        const fileMap = new Map();
+        for (const fileName of files) {
+            const fileUrl = baseUrl + fileName;
+            const response = await fetch(fileUrl);
+            if (response.ok) {
+                const content = await response.text();
+                const filePath = '/examples/' + projectKey + '/' + fileName;
+                fs.createFile(filePath, content);
+                console.log('Created file:', filePath);
+                fileMap.set(filePath, content);
+            }
+        }
         
-        // Load the example content
+        if (fileMap.size === 0) {
+            throw new Error('Failed to load any project files');
+        }
+        
+        // Load all files into ymx
         state.ymxInstance.clear();
-        state.ymxInstance.parse_map(new Map([[filePath, content]]));
+        state.ymxInstance.parse_map(fileMap);
         
         // Open the main file
-        openFile(filePath);
+        const mainFilePath = '/examples/' + projectKey + '/main.yml';
+        openFile(mainFilePath);
         
         updateStatus('Example loaded: ' + projectKey);
     } catch (error) {
@@ -1458,6 +1473,45 @@ async function loadExampleProject(projectKey) {
         showToast('Failed to load example: ' + error.message);
         updateStatus('Error loading example');
     }
+}
+
+// Fetch list of files in project directory by trying to get directory listing
+async function fetchProjectFiles(baseUrl) {
+    try {
+        // Try to fetch directory listing
+        const response = await fetch(baseUrl);
+        if (!response.ok) {
+            console.log('Directory listing not available, trying main.yml only');
+            return ['main.yml'];
+        }
+        
+        const html = await response.text();
+        // Parse HTML directory listing for file links
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const links = doc.querySelectorAll('a');
+        
+        const files = [];
+        for (const link of links) {
+            const href = link.getAttribute('href');
+            if (href && !href.startsWith('?') && !href.startsWith('/') && !href.endsWith('/') && !href.startsWith('.')) {
+                // Filter for YAML/yml files
+                if (href.endsWith('.yml') || href.endsWith('.yaml')) {
+                    files.push(href);
+                }
+            }
+        }
+        
+        if (files.length > 0) {
+            console.log('Found files from directory listing:', files);
+            return files;
+        }
+    } catch (e) {
+        console.log('Could not fetch directory listing:', e);
+    }
+    
+    // Fallback: just return main.yml
+    return ['main.yml'];
 }
 
 // Clear example projects from virtual filesystem - aggressive reset
