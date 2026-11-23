@@ -1,0 +1,18 @@
+# Rule 10: All referenced properties are required
+
+requires_prop:
+  value: "$must_provide"
+
+# Optional with ? (rule 17)
+optional_prop:
+  value?: "default value"
+
+_test:
+  - requires_prop:
+      args: {must_provide: "supplied"}
+      result: {value: "supplied"}
+  - optional_prop:
+      result: {value: "default value"}
+  - optional_prop:
+      args: {value: "supplied"}
+      result: {value: "supplied"}

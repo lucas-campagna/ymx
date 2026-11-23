@@ -1,0 +1,16 @@
+# Rule 4: Positional arguments with $0, $1, $2, ...
+
+a: $b(12, 34)
+b: $0 + $1
+
+# Integer YAML keys as positional slots
+positional_slots:
+  0: "first"
+  1: "second"
+  output: "[$0, $1]"
+
+_test:
+  - a:
+      result: "12 + 34"
+  - positional_slots:
+      result: {0: "first", 1: "second", output: "[first, second]"}

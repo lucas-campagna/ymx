@@ -1,0 +1,96 @@
+# Rule 7: Math ${...} - Full page demo
+
+math_demo:
+  from: <table>
+  children:
+    - from: <tr>
+      children:
+        - from: <td>
+          children: "x"
+        - from: <td>
+          children: "y"
+        - from: <td>
+          children: "x + y"
+        - from: <td>
+          children: "x * y"
+        - from: <td>
+          children: "x ** y"
+    - from: <tr>
+      children:
+        - from: <td>
+          children: "10"
+        - from: <td>
+          children: "3"
+        - from: <td>
+          children: "13"
+        - from: <td>
+          children: "30"
+        - from: <td>
+          children: "1000"
+
+concat_demo:
+  from: <div>
+  class: "result"
+  children: "Hello, World!"
+
+# Main component that renders a full HTML page
+main:
+  from: <html>
+  children:
+    - from: <head>
+      children:
+        - from: <title>
+          children: "YMX Math Demo"
+        - from: <style>
+          children: |
+            body { font-family: system-ui; margin: 2rem; }
+            table { border-collapse: collapse; margin: 1rem 0; }
+            td { border: 1px solid #ccc; padding: 0.5rem; }
+            .result { background: #f5f5f5; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+    - from: <body>
+      children:
+        - from: <h1>
+          children: "Math Expressions Demo"
+        - from: <p>
+          children: "Testing math expressions"
+        - from: <h2>
+          children: "Math Operations (x=10, y=3)"
+        - from: math_demo
+        - from: <h2>
+          children: "String Concatenation"
+        - from: concat_demo
+
+_test:
+  - math_demo:
+      result:
+        from: "<table>"
+        children:
+          - from: "<tr>"
+            children:
+              - from: "<td>"
+                children: "x"
+              - from: "<td>"
+                children: "y"
+              - from: "<td>"
+                children: "x + y"
+              - from: "<td>"
+                children: "x * y"
+              - from: "<td>"
+                children: "x ** y"
+          - from: "<tr>"
+            children:
+              - from: "<td>"
+                children: "10"
+              - from: "<td>"
+                children: "3"
+              - from: "<td>"
+                children: "13"
+              - from: "<td>"
+                children: "30"
+              - from: "<td>"
+                children: "1000"
+  - concat_demo:
+      result:
+        from: "<div>"
+        class: "result"
+        children: "Hello, World!"

@@ -1,0 +1,72 @@
+# Rule 6: from dispatch - Full page demo
+
+CompA:
+  from: CompB
+  x: 12
+  y: 34
+CompB:
+  from: <p>
+  children: "$x + $y"
+
+# Literal HTML tag
+html_tag:
+  from: "<section>"
+  class: "container"
+  children: "I'm a <section> tag"
+
+# Invalid from becomes plain property
+invalid_from:
+  from: nonexistent
+  value: "kept as property"
+
+# Wrapper components to display results
+show_html_tag:
+  from: <div>
+  class: "container"
+  children:
+    - from: <strong>
+      children: "html_tag: "
+    - from: html_tag
+
+show_invalid_from:
+  from: <div>
+  class: "container"
+  children:
+    - from: <strong>
+      children: "invalid_from: "
+    - from: invalid_from
+
+# Main component that renders a full HTML page
+main:
+  from: <html>
+  children:
+    - from: <head>
+      children:
+        - from: <title>
+          children: "YMX from Dispatch Demo"
+        - from: <style>
+          children: |
+            body { font-family: system-ui; margin: 2rem; }
+            .container { border: 1px solid #ccc; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+    - from: <body>
+      children:
+        - from: <h1>
+          children: "from Dispatch Demo"
+        - from: <p>
+          children: "Testing from dispatch"
+        - from: CompA
+        - from: show_html_tag
+        - from: show_invalid_from
+
+_test:
+  - CompA:
+      result:
+        from: "<p>"
+        children: "12 + 34"
+  - html_tag:
+      result:
+        from: "<section>"
+        class: "container"
+        children: "I'm a <section> tag"
+  - invalid_from:
+      result: {from: "nonexistent", value: "kept as property"}

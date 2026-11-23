@@ -1,0 +1,48 @@
+# Rule 20: HTML renderer - Full page demo
+
+card:
+  from: <div>
+  class: "card"
+  children:
+    - from: <h2>
+      children: "{{title}}"
+    - from: <p>
+      children: "{{content}}"
+
+# Main component that renders a full HTML page
+main:
+  from: <html>
+  children:
+    - from: <head>
+      children:
+        - from: <title>
+          children: "YMX Page View Demo"
+        - from: <style>
+          children: |
+            body { font-family: system-ui; margin: 2rem; }
+            .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+            .btn { background: #007acc; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; }
+    - from: <body>
+      children:
+        - from: <h1>
+          children: "Full HTML Page Demo"
+        - from: <p>
+          children: "This demonstrates the PAGE view with iframe rendering."
+        - from: card
+          title: "Test"
+          content: "Content"
+        - from: <button>
+          class: "btn"
+          children: "Click Me"
+
+_test:
+  - card:
+      args: {title: "Test", content: "Content"}
+      result:
+        from: "<div>"
+        class: "card"
+        children:
+          - from: "<h2>"
+            children: "{{title}}"
+          - from: "<p>"
+            children: "{{content}}"

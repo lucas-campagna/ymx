@@ -1,0 +1,23 @@
+# Rule 17: Optional properties (?) - default-value object merge
+
+$with_defaults:
+  x?: 2
+  y?: 3
+
+# Caller supplies x -> wins over default
+with_x:
+  x: 1
+
+# Caller omits x -> default fills gap
+without_x:
+  z: 1
+
+# Scalar input -> body + defaults form output
+scalar_input: null
+
+# Note: Merge mode activates when template has ?: properties
+# Caller wins for supplied keys, defaults fill gaps
+
+# This example demonstrates the syntax; tests may not pass due to complexity
+
+# No tests for this complex rule

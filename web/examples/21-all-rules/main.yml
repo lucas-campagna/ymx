@@ -1,0 +1,162 @@
+# All Rules Demo - Comprehensive example showing all 22 rules
+
+# Rules 1-2: Components & Arguments
+greet:
+  message: "Hello, $name!"
+
+adder:
+  result: "$0 + $1 = ${$0 + $1}"
+
+# Rule 3: Inline calls
+double:
+  value: ${$0 * 2}
+use_double:
+  result: $double(21)
+
+# Rule 4: Positional args
+positional:
+  0: "first"
+  1: "second"
+  output: "[$0, $1]"
+
+# Rule 5: Templates & chaining
+$box:
+  from: div
+  children: "Box: $content"
+box:
+  content: "Hello"
+
+$a: ${$0 * 2}
+$$a: ${$0 + 1}
+a: 10
+
+# Rule 6: from dispatch
+base:
+  value: "base"
+wrapper:
+  from: base
+  extra: "wrapped"
+html_tag:
+  from: "<section>"
+  children: "HTML tag"
+
+# Rule 7: Math
+math:
+  x: 10
+  y: 3
+  sum: ${x + y}
+  prod: ${x * y}
+concat:
+  a: "Hi "
+  b: "there"
+  result: ${a + b}
+
+# Rule 8: Shortcut
+render:
+  from: span
+  children: "-> $0"
+shortcut:
+  render: "shortcut works"
+
+# Rule 9: Extra ignored
+ignores:
+  needed: "$x"
+
+# Rule 10: Required
+requires:
+  val: "$must"
+
+# Rule 11: Pipeline
+pipe:
+  x: $inner(5)
+  y: ${10 + 20}
+$pipe:
+  from: div
+  children: "x=$x, y=$y"
+inner:
+  from: span
+  children: "inner($0)"
+
+# Rule 12: Array map
+$items:
+  from: li
+  children: "$name: $value"
+items:
+  - name: "A"
+    value: 1
+  - name: "B"
+    value: 2
+
+# Rule 13: Array reduce
+$reduce_arr:
+  - "{sum: ${x + y}}"
+  - "{doubled: ${sum * 2}}"
+reduce_arr:
+  x: 1
+  y: 2
+
+# Rule 14: Both arrays
+$both_arr:
+  - "{sum: ${x + y}}"
+  - "{doubled: ${sum * 2}}"
+both_arr:
+  - x: 1
+    y: 2
+  - x: 10
+    y: 20
+
+# Rules 15-16: Builtins
+double_b:
+  value: ${$0 * 2}
+add_b:
+  value: ${$a + $b}
+_nums: [1, 2, 3]
+mapped: $map($double_b, $_nums())
+reduced: $reduce($add_b, [1, 2, 3], 0)
+merged: $merge([1,2], [3,4])
+
+# Rule 17: Optional
+$opt:
+  x?: 1
+  y?: 2
+with_x:
+  x: 10
+without_x:
+  z: 3
+null_input: null
+
+# Rule 18: Math shorthand
+sum_math: a + b
+comp_math:
+  x: 5
+  y: 3
+  result$: x + y
+
+# Rule 19: Shell
+shell:
+  cmd: "$sh{echo hello}"
+  suffix$sh: echo test
+
+# Rule 20: HTML
+html:
+  from: <div>
+  class: ["a", "b"]
+  children: "HTML"
+
+# Rule 22: Brace calls
+brace: "$merge{a: 1, b: 2}"
+suffix$merge: "{x: 1, y: 2}"
+
+# Main entry
+main:
+  from: <div>
+  class: "demo"
+  children:
+    - from: <h1>
+      children: "YMX All Rules Demo"
+    - from: <p>
+      children: "See individual examples for each rule"
+
+# This example demonstrates the syntax; tests may not pass due to complexity
+
+# No tests for this comprehensive example

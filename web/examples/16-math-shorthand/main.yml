@@ -1,0 +1,19 @@
+# Rule 18: Math shorthand ($ suffix)
+
+# Property math shorthand
+prop_shorthand:
+  sum$: x + y
+
+# Component math shorthand (scalar result)
+comp_math:
+  x: 5
+  y: 3
+  result$: x + y
+
+_test:
+  - prop_shorthand:
+      args: {x: 5, y: 3}
+      result: {sum: 8}
+  - comp_math:
+      args: {x: 5, y: 3}
+      result: {x: 5, y: 3, result: 8}

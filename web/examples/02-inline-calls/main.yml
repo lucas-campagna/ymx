@@ -1,0 +1,8 @@
+# Rule 3: Components can be called inline using $name(...)
+
+a: $b(x=12, y=34)
+b: $x + $y
+
+_test:
+  - a:
+      result: "12 + 34"

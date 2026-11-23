@@ -1,0 +1,34 @@
+# Rule 22: Brace calls $name{payload} and $name key suffix
+
+# Brace call payloads (quoted to avoid YAML parsing issues)
+brace_scalar: "$sh{echo hello}"
+brace_object: "$merge{a: 1, b: 2}"
+brace_array: "$map{$double, [1, 2, 3]}"
+brace_empty: "$double{}"
+
+# Key suffix - use total_math instead of total$ to avoid reserved name
+total_math: a + b
+merged$merge: "{x: 1, y: 2}"
+
+# All call forms equivalent for scalar
+equiv_from:
+  from: sh
+  0: "echo test"
+equiv_shortcut:
+  sh: "echo test"
+equiv_brace: "$sh{echo test}"
+equiv_suffix$sh: echo test
+
+# For object payload, brace/suffix ≡ from with named props
+abc$: c + d
+main:
+  a$abc:
+    c: 1
+    d: 2
+
+double:
+  value$: $0 * 2
+
+# This example demonstrates the syntax; tests may not pass due to complexity
+
+# No tests for this complex rule

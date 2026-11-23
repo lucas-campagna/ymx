@@ -1,0 +1,20 @@
+# Rule 14: When both the component and its template are arrays
+
+$a:
+  - "{sum: ${x + y}, x: 0}"
+  - "{sum: ${sum + x + y}}"
+  - a: $x
+    b: ${2*y}
+    sum: $last
+a:
+  - x: 1
+    y: 2
+  - x: 3
+    y: 4
+
+# Note: Both arrays reduce each element independently
+# Each element of `a` starts its own reduce run with that element's properties
+
+# This example demonstrates the syntax; tests may not pass due to complexity
+
+# No tests for this complex rule

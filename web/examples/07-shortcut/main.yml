@@ -1,0 +1,15 @@
+# Rule 8: Shortcut - property matching component name calls it
+
+render:
+  from: span
+  children: "Rendered: $0"
+
+# Shortcut fires
+use_shortcut:
+  render: "shortcut value"
+
+_test:
+  - use_shortcut:
+      result:
+        from: span
+        children: "Rendered: shortcut value"

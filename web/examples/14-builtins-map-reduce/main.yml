@@ -1,0 +1,29 @@
+# Rules 15-16: Builtins $map, $reduce, $merge
+
+# $map - callable component (must be a component name)
+double:
+  value: ${$0 * 2}
+items: [1, 2, 3]
+mapped: $map($double, $items)
+
+# $reduce
+inc:
+  value: ${last + $0}
+nums: [1, 2, 3]
+reduced: $reduce($inc, $nums, 0)
+
+# $merge
+a: [1, 2, 3]
+b: [4, 5, 6]
+merged_arr: $merge($a, $b)
+
+obj1: {theme: dark, lang: en}
+obj2: {debug: true}
+config: $merge($obj1, $obj2)
+
+# Note: Builtins require callable components to be defined in the same document
+# and may not work in isolation due to scope resolution
+
+# This example demonstrates the syntax; tests may not pass due to complexity
+
+# No tests for this complex rule

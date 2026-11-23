@@ -1,0 +1,8 @@
+# Rule 9: Non-existing properties in the calling component are ignored
+
+a: $x + $y
+
+_test:
+  - a:
+      args: {x: 1, y: 2, z: 3}
+      result: "1 + 2"

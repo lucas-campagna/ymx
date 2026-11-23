@@ -1418,12 +1418,16 @@ async function loadExampleProject(projectKey) {
         }
         const content = await response.text();
         
+        // Add file to virtual filesystem
+        const filePath = '/' + projectKey + '/main.yml';
+        fs.createFile(filePath, content);
+        
         // Load the example content
         state.ymxInstance.clear();
-        state.ymxInstance.parse_map(new Map([[projectKey, content]]));
+        state.ymxInstance.parse_map(new Map([[filePath, content]]));
         
         // Open the main file
-        openFile('/' + projectKey + '/main.yml');
+        openFile(filePath);
         
         updateStatus('Example loaded: ' + projectKey);
     } catch (error) {
@@ -2158,11 +2162,12 @@ async function renderPreview(result) {
         }
         
         case "page": {
-            // Show rendered HTML (page view)
+            // Show rendered HTML in iframe for proper <html>/<head> rendering
             const html = result.asHtml();
-            preview.innerHTML = html;
+            preview.innerHTML = `<iframe class="page-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"></iframe>`;
+            const iframe = preview.querySelector('.page-iframe');
+            iframe.srcdoc = html;
             break;
-
         }
         
         case 'pdf': {

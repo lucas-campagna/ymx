@@ -1,0 +1,53 @@
+# Rule 21: External components via _use IPC declarations
+
+# _use with mapping RHS = IPC declaration
+# These won't run without actual processes, but show the syntax
+
+# Process + pipe + line protocol + json mode
+# _use:
+#   py:
+#     cmd: [python, -u, driver.py]
+#     transport: pipe
+#     protocol: line
+#     mode: json
+#     parse: yaml
+#
+# main:
+#   py: print(1 + 2)
+
+# Bash coproc (persistent shell)
+# _use:
+#   sh:
+#     cmd: [bash]
+#     transport: pipe
+#     protocol: sentinel
+#     request_template: "{$0}\n__DONE__\n"
+#     reply_until: '^__DONE__$'
+#
+# main:
+#   sh: echo session state persists
+
+# HTTP/REST
+# _use:
+#   user:
+#     transport: http
+#     method: GET
+#     url: http://api.example.com/users/{$0}
+#     query: [verbose]
+#     headers: {Accept: application/json}
+#
+# main:
+#   user: 42
+
+# Commons lookup
+# _use:
+#   db:
+#     from: sqlite3
+#     cmd: [my-sqlite3]
+#     database: app.db
+
+placeholder: "IPC examples require external processes"
+
+_test:
+  - placeholder:
+      result: "IPC examples require external processes"

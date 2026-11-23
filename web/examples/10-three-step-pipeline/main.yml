@@ -1,0 +1,14 @@
+# Rule 11: Components resolved in fixed three-step order
+
+# Inline calls run before templates
+a:
+  from: $b()
+$a:
+  from: $from
+  x: 2
+b: c
+c: ${1 + x}
+
+_test:
+  - a:
+      result: 3
