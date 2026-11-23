@@ -1475,12 +1475,49 @@ function clearExampleProjects() {
             state.files.delete(rootPath + '/main.yml');
         }
     }
+    
+    // Also clear default files created in fs.init()
+    const defaultFiles = ['/main.yml', '/components.yml'];
+    for (const filePath of defaultFiles) {
+        const parts = filePath.split('/').filter(Boolean);
+        const fileName = parts.pop();
+        const folderPath = '/' + parts.join('/');
+        const folder = getFolder(folderPath);
+        if (folder && folder.children[fileName]) {
+            delete folder.children[fileName];
+        }
+        state.files.delete(filePath);
+    }
+    
+    // Clear default example math.yml
+    const mathPath = '/examples/math.yml';
+    const mathParts = mathPath.split('/').filter(Boolean);
+    const mathName = mathParts.pop();
+    const mathFolderPath = '/' + mathParts.join('/');
+    const mathFolder = getFolder(mathFolderPath);
+    if (mathFolder && mathFolder.children[mathName]) {
+        delete mathFolder.children[mathName];
+    }
+    state.files.delete(mathPath);
+    
     // Re-create examples folder if it doesn't exist
     if (!rootChildren.examples) {
         fs.createFolder('/examples');
     }
     // Refresh file tree
     renderFileTree();
+}
+
+// Helper to get folder by path
+function getFolder(path) {
+    if (path === '/') return fs['/'];
+    const parts = path.split('/').filter(Boolean);
+    let current = fs['/'];
+    for (const part of parts) {
+        if (!current.children[part]) return null;
+        current = current.children[part];
+    }
+    return current;
 }
 
 function initResizeHandle() {
