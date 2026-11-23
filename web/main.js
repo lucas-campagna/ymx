@@ -464,6 +464,7 @@ function initEditor() {
 // ============================================================================
 
 function renderFileTree() {
+    console.log('renderFileTree called, fs state:', fs['/'].children);
     elements.fileTree.innerHTML = '';
     renderFolder('/', '/', 0);
 }
@@ -1409,7 +1410,10 @@ const exampleProjects = {
 
 // Load example project
 async function loadExampleProject(projectKey) {
+    console.log('loadExampleProject called with:', projectKey);
+    
     if (!projectKey || !exampleProjects[projectKey]) {
+        console.log('Invalid project key:', projectKey);
         if (elements.projectSelector) {
             elements.projectSelector.value = '';
         }
@@ -1425,6 +1429,7 @@ async function loadExampleProject(projectKey) {
     clearExampleProjects();
     
     const url = exampleProjects[projectKey];
+    console.log('Fetching URL:', url);
     updateStatus('Loading example...');
     
     try {
@@ -1433,10 +1438,12 @@ async function loadExampleProject(projectKey) {
             throw new Error('Failed to load example');
         }
         const content = await response.text();
+        console.log('Fetched content length:', content.length);
         
         // Add file to virtual filesystem
         const filePath = '/' + projectKey + '/main.yml';
         fs.createFile(filePath, content);
+        console.log('Created file:', filePath);
         
         // Load the example content
         state.ymxInstance.clear();
@@ -1467,6 +1474,7 @@ function clearExampleProjects() {
     state.folders.add('/examples');
     
     console.log('clearExampleProjects: filesystem reset complete');
+    console.log('fs state:', fs['/'].children);
     
     // Refresh file tree
     renderFileTree();
@@ -2354,8 +2362,8 @@ async function init() {
     // Initialize WASM
     await initWasm();
     
-    // Load hello-world example by default
-    await loadExampleProject('hello-world');
+    // Load first example by default
+    await loadExampleProject('01-components-basics');
     
     console.log('YMX Playground initialized');
 }
