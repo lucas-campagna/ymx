@@ -1440,8 +1440,8 @@ async function loadExampleProject(projectKey) {
         const content = await response.text();
         console.log('Fetched content length:', content.length);
         
-        // Add file to virtual filesystem
-        const filePath = '/' + projectKey + '/main.yml';
+        // Add file to virtual filesystem (inside examples folder)
+        const filePath = '/examples/' + projectKey + '/main.yml';
         fs.createFile(filePath, content);
         console.log('Created file:', filePath);
         
