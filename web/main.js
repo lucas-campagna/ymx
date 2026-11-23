@@ -1416,6 +1416,14 @@ async function loadExampleProject(projectKey) {
         return;
     }
     
+    // Clear all open tabs
+    while (state.openTabs.length > 0) {
+        closeTab(state.openTabs[0]);
+    }
+    
+    // Clear example projects from virtual filesystem
+    clearExampleProjects();
+    
     const url = exampleProjects[projectKey];
     updateStatus('Loading example...');
     
@@ -1443,6 +1451,36 @@ async function loadExampleProject(projectKey) {
         showToast('Failed to load example: ' + error.message);
         updateStatus('Error loading example');
     }
+}
+
+// Clear example projects from virtual filesystem
+function clearExampleProjects() {
+    // Remove example folders from virtual filesystem
+    const rootChildren = fs['/'].children;
+    if (rootChildren.examples) {
+        // Clear all example subfolders
+        const exampleNames = Object.keys(exampleProjects);
+        for (const name of exampleNames) {
+            if (rootChildren.examples.children[name]) {
+                delete rootChildren.examples.children[name];
+                state.folders.delete('/examples/' + name);
+            }
+            // Also clean up any files at root level with example names
+            const rootPath = '/' + name;
+            if (rootChildren[name]) {
+                delete rootChildren[name];
+                state.folders.delete(rootPath);
+            }
+            // Clean up state.files
+            state.files.delete(rootPath + '/main.yml');
+        }
+    }
+    // Re-create examples folder if it doesn't exist
+    if (!rootChildren.examples) {
+        fs.createFolder('/examples');
+    }
+    // Refresh file tree
+    renderFileTree();
 }
 
 function initResizeHandle() {
