@@ -17,6 +17,7 @@ const state = {
     ironpressLoaded: false,
     lintFindings: [],
     lintCurrentIndex: 0,
+    isLoadingProject: false,
 };
 
 // Drag and drop state
@@ -696,7 +697,9 @@ function closeTab(path) {
     updateTabs();
     updateFileTreeSelection();
     updateFileInfo();
-    scheduleRender();
+    if (!state.isLoadingProject) {
+        scheduleRender();
+    }
 }
 
 function updateTabs() {
@@ -1420,6 +1423,9 @@ async function loadExampleProject(projectKey) {
         return;
     }
     
+    // Set flag to suppress rendering during project load
+    state.isLoadingProject = true;
+    
     // Clear all open tabs
     while (state.openTabs.length > 0) {
         closeTab(state.openTabs[0]);
@@ -1472,6 +1478,8 @@ async function loadExampleProject(projectKey) {
         console.error('Failed to load example:', error);
         showToast('Failed to load example: ' + error.message);
         updateStatus('Error loading example');
+    } finally {
+        state.isLoadingProject = false;
     }
 }
 
@@ -1975,6 +1983,8 @@ function showToast(message) {
 // ============================================================================
 
 function scheduleRender() {
+    console.log('scheduleRender called, state.files keys =', Array.from(state.files.keys()));
+    console.trace('scheduleRender called from');
     clearTimeout(state.renderDebounce);
     state.renderDebounce = setTimeout(() => {
         console.log('scheduleRender: calling render, state.files keys =', Array.from(state.files.keys()));
