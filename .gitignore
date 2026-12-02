@@ -6,3 +6,5 @@
 /web/vendor
 /web/pkg
 /web/_site
+.opencode/opencode.json
+.playwright-mcp
