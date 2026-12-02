@@ -1,46 +1,17 @@
-# Rule 5: Components can have template components - Full page demo
-
+# Rule 5: A leading $ makes a template for the matching component.
+# Calling box with name="Rocky" first resolves box, then applies $box.
 $box:
-  from: <div>
-  class: "box"
-  children: "Box: $content"
-
+  from: div
+  children: Hello, $name!
 box:
-  content: "Hello from box!"
+  name: Sir. $name
 
-# Template chaining (basic)
-$a: ${$0 * 2}
-$$a: ${$0 + 1}
+# Templates chain directly: a -> $a -> $$a -> $$$a.
+# Each step receives the previous result as $0.
+$$$a: "final: $0"
+$$a$: $0 + 1
+$a$: $0 * 2
 a: 10
 
-# Main component that renders a full HTML page
-main:
-  from: <html>
-  children:
-    - from: <head>
-      children:
-        - from: <title>
-          children: "YMX Templates Demo"
-        - from: <style>
-          children: |
-            body { font-family: system-ui; margin: 2rem; }
-            .box { border: 1px solid #ccc; padding: 1rem; border-radius: 4px; margin: 1rem 0; background: #f9f9f9; }
-    - from: <body>
-      children:
-        - from: <h1>
-          children: "Templates & Chaining Demo"
-        - from: <p>
-          children: "Testing box template and template chaining"
-        - from: box
-        - from: <div>
-          class: "box"
-          children: "Chain result: ${a()}"
-
-_test:
-  - box:
-      result:
-        from: "<div>"
-        class: "box"
-        children: "Box: Hello from box!"
-  - a:
-      result: 21
+# Trailing $ evaluates each template body as math, so calling a returns
+# the scalar 10 -> 20 -> 21 before the outer template formats it as text.

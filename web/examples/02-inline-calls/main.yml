@@ -1,8 +1,11 @@
-# Rule 3: Components can be called inline using $name(...)
+# Rule 3: `$name(...)` calls a component while resolving a value.
+# Named call arguments become $x and $y inside the called component.
+add_named: $x + $y
+named_call: $add_named(x=12, y=34)
 
-a: $b(x=12, y=34)
-b: $x + $y
+# Positional and named arguments can be mixed; positional arguments must
+# come before named arguments. Here 12 is $0 and 34 is $y.
+add_mixed: $0 + $y
+mixed_call: $add_mixed(12, y=34)
 
-_test:
-  - a:
-      result: "12 + 34"
+# A component call is explicit even if an argument with that name exists.

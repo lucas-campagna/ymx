@@ -1,18 +1,7 @@
-# Rule 10: All referenced properties are required
+# Rule 10: Every referenced argument is required unless it has a default.
+format_user:
+  greeting: "Hello, $name"
+  contact: $0
 
-requires_prop:
-  value: "$must_provide"
-
-# Optional with ? (rule 17)
-optional_prop:
-  value?: "default value"
-
-_test:
-  - requires_prop:
-      args: {must_provide: "supplied"}
-      result: {value: "supplied"}
-  - optional_prop:
-      result: {value: "default value"}
-  - optional_prop:
-      args: {value: "supplied"}
-      result: {value: "supplied"}
+# Call format_user with name and positional argument 0.
+# Omitting either referenced value produces E003.

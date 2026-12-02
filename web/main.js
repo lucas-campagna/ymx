@@ -1439,7 +1439,10 @@ async function loadExampleProject(projectKey) {
 
         const yamlFiles = new Map();
         for (const fileName of files) {
-            const response = await fetch(new URL(fileName, new URL(baseUrl, window.location.href)));
+            const response = await fetch(
+                new URL(fileName, new URL(baseUrl, window.location.href)),
+                { cache: 'no-store' }
+            );
             if (!response.ok) continue;
 
             const content = await response.text();
@@ -1501,7 +1504,7 @@ async function fetchProjectFiles(baseUrl) {
         if (visitedDirectories.has(directory.href)) return;
         visitedDirectories.add(directory.href);
 
-        const response = await fetch(directory.href);
+        const response = await fetch(directory.href, { cache: 'no-store' });
         if (!response.ok) return;
 
         const document = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -2056,7 +2059,9 @@ async function render() {
         
         // Check if main component exists
         if (!components.includes(mainComponent)) {
-            throw new Error('No "main" component found. Please define a "main" component in your YAML to render.');
+            renderNoMainPreview();
+            updateStatus('Components loaded (no main component)');
+            return;
         }
         
         // Call the component using __get__ method
@@ -2308,6 +2313,17 @@ function renderError(message) {
         <div class="preview-placeholder" style="color: var(--error);">
             <p>Render Error:</p>
             <pre style="margin-top: 8px; font-size: 0.8rem;">${escapeHtml(message)}</pre>
+        </div>
+    `;
+}
+
+function renderNoMainPreview() {
+    elements.previewContent.innerHTML = `
+        <div class="preview-placeholder">
+            <div>
+                <p>This tutorial defines components without a <code>main</code> component.</p>
+                <p>Read the comments in <code>main.yml</code>; add <code>main</code> when you want to render a page.</p>
+            </div>
         </div>
     `;
 }

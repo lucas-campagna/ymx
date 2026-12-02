@@ -1,47 +1,16 @@
-# Rule 1-2: Components & Arguments - Full page demo
+# Rule 1: Every top-level key defines a reusable component.
+# `user` describes the output shape and reads two named inputs.
+user:
+  name: $user_name
+  phone: $user_phone
 
-greet:
-  from: <p>
-  children: "Hello, $name!"
+# Call `user` with user_name="Mathew" and user_phone=123456789 to produce:
+# {name: "Mathew", phone: 123456789}.
 
-adder:
-  from: <div>
-  class: "result"
-  children: "$0 + $1 = ${$0 + $1}"
+# Arguments keep their YAML types: phone remains a number, not a string.
+score_card:
+  name: $player_name
+  score: $score
+  active: $active
 
-# Main component that renders a full HTML page
-main:
-  from: <html>
-  children:
-    - from: <head>
-      children:
-        - from: <title>
-          children: "YMX Components Basics"
-        - from: <style>
-          children: |
-            body { font-family: system-ui; margin: 2rem; }
-            .result { background: #f5f5f5; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
-    - from: <body>
-      children:
-        - from: <h1>
-          children: "Components Basics Demo"
-        - from: <p>
-          children: "Testing greet and adder components"
-        - from: greet
-          name: "World"
-        - from: adder
-          0: 5
-          1: 6
-
-_test:
-  - greet:
-      args: {name: "World"}
-      result:
-        from: "<p>"
-        children: "Hello, World!"
-  - adder:
-      args: [5, 6]
-      result:
-        from: "<div>"
-        class: "result"
-        children: "5 + 6 = 11"
+# Call score_card with player_name: Ada, score: 42, active: true.

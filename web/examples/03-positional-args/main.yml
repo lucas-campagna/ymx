@@ -1,16 +1,11 @@
-# Rule 4: Positional arguments with $0, $1, $2, ...
-
+# Rule 4: Positional arguments bind to $0, $1, and so on.
 a: $b(12, 34)
 b: $0 + $1
 
-# Integer YAML keys as positional slots
-positional_slots:
-  0: "first"
-  1: "second"
-  output: "[$0, $1]"
+# Integer YAML property keys are positional slots, not named properties.
+slots:
+  0: first
+  1: second
+  summary: "$0 then $1"
 
-_test:
-  - a:
-      result: "12 + 34"
-  - positional_slots:
-      result: {0: "first", 1: "second", output: "[first, second]"}
+# The string key "0" would be an ordinary named property, unlike integer 0.

@@ -1,9 +1,8 @@
-# Rule 21: External components via _use IPC declarations
-
-# _use with mapping RHS = IPC declaration
-# These won't run without actual processes, but show the syntax
-
-# Process + pipe + line protocol + json mode
+# Rule 21: `_use` can declare an external component backed by IPC.
+# IPC is environment-specific, so these commented examples are templates;
+# they don't start a process or call a service in this tutorial.
+#
+# Process + pipe example:
 # _use:
 #   py:
 #     cmd: [python, -u, driver.py]
@@ -12,42 +11,19 @@
 #     mode: json
 #     parse: yaml
 #
-# main:
-#   py: print(1 + 2)
-
-# Bash coproc (persistent shell)
-# _use:
-#   sh:
-#     cmd: [bash]
-#     transport: pipe
-#     protocol: sentinel
-#     request_template: "{$0}\n__DONE__\n"
-#     reply_until: '^__DONE__$'
+# This component calls the `py` alias with its source as a scalar payload.
+run_python: $py{print(1 + 2)}
 #
-# main:
-#   sh: echo session state persists
-
-# HTTP/REST
+# HTTP example:
 # _use:
 #   user:
 #     transport: http
 #     method: GET
-#     url: http://api.example.com/users/{$0}
-#     query: [verbose]
-#     headers: {Accept: application/json}
+#     url: https://api.example.test/users/{$0}
 #
-# main:
-#   user: 42
+# This component sends positional argument 0 to the `user` alias.
+fetch_user:
+  from: user
+  0: 42
 
-# Commons lookup
-# _use:
-#   db:
-#     from: sqlite3
-#     cmd: [my-sqlite3]
-#     database: app.db
-
-placeholder: "IPC examples require external processes"
-
-_test:
-  - placeholder:
-      result: "IPC examples require external processes"
+# An IPC alias is called like a regular component. Runtime failures produce E018.

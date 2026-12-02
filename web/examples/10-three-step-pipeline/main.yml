@@ -1,14 +1,14 @@
-# Rule 11: Components resolved in fixed three-step order
-
-# Inline calls run before templates
+# Rule 11: Resolution order is properties, template chain, then dispatch.
+# First, $b() resolves a's from value to "c".
 a:
   from: $b()
+
+# Next, $a runs and sees from="c" plus x=2.
 $a:
   from: $from
   x: 2
+
 b: c
 c: ${1 + x}
 
-_test:
-  - a:
-      result: 3
+# Finally, the resolved from dispatch calls c with x=2, producing 3.

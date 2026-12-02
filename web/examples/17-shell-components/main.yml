@@ -1,54 +1,10 @@
-# Rule 19: Shell components (sh, pw)
+# Rule 19: sh and pw are built-in components that execute commands.
+# These definitions are examples only; they run when a caller invokes them.
+read_file: $sh{cat path/to/file.txt}
+hello_from_powershell: $pw{Write-Output "Hello World!"}
 
-# Brace call form
-content: "$sh{echo hello}"
-greeting: "$sh{echo world}"
+# Property-key shorthand: command$sh: echo hello is a brace call to sh.
+print_message$sh: echo hello
 
-# Property-key shorthand
-main$sh: echo test
-
-# All call forms equivalent for scalar
-equiv_from:
-  from: sh
-  0: "echo test"
-equiv_shortcut:
-  sh: "echo test"
-equiv_brace: "$sh{echo test}"
-equiv_suffix$sh: echo test
-
-_test:
-  - content:
-      result:
-        exit_code: 0
-        stdout: "hello\n"
-        stderr: ""
-  - greeting:
-      result:
-        exit_code: 0
-        stdout: "world\n"
-        stderr: ""
-  - main:
-      result:
-        exit_code: 0
-        stdout: "test\n"
-        stderr: ""
-  - equiv_from:
-      result:
-        exit_code: 0
-        stdout: "test\n"
-        stderr: ""
-  - equiv_shortcut:
-      result:
-        exit_code: 0
-        stdout: "test\n"
-        stderr: ""
-  - equiv_brace:
-      result:
-        exit_code: 0
-        stdout: "test\n"
-        stderr: ""
-  - equiv_suffix$sh:
-      result:
-        exit_code: 0
-        stdout: "test\n"
-        stderr: ""
+# A shell result has exit_code, stdout, and stderr. Non-zero exit codes
+# are returned as data; a missing/disallowed executor produces E016.

@@ -1,96 +1,20 @@
-# Rule 7: Math ${...} - Full page demo
+# Rule 7: `${...}` evaluates a math expression.
+# Math arguments are bare identifiers; component calls omit the $ prefix.
+add: ${$0 + $1}
+double: ${2 * $0}
+combined: ${add(12, 34) + double(28)}
 
-math_demo:
-  from: <table>
-  children:
-    - from: <tr>
-      children:
-        - from: <td>
-          children: "x"
-        - from: <td>
-          children: "y"
-        - from: <td>
-          children: "x + y"
-        - from: <td>
-          children: "x * y"
-        - from: <td>
-          children: "x ** y"
-    - from: <tr>
-      children:
-        - from: <td>
-          children: "10"
-        - from: <td>
-          children: "3"
-        - from: <td>
-          children: "13"
-        - from: <td>
-          children: "30"
-        - from: <td>
-          children: "1000"
+# Operators: **, unary -, *, /, %, +, -. Division always returns a float.
+operations:
+  x: ${10 + 3}
+  y: ${10 - 3}
+  product: ${10 * 3}
+  quotient: ${10 / 3}
+  remainder: ${10 % 3}
+  power: ${2 ** 3}
 
-concat_demo:
-  from: <div>
-  class: "result"
-  children: "Hello, World!"
-
-# Main component that renders a full HTML page
-main:
-  from: <html>
-  children:
-    - from: <head>
-      children:
-        - from: <title>
-          children: "YMX Math Demo"
-        - from: <style>
-          children: |
-            body { font-family: system-ui; margin: 2rem; }
-            table { border-collapse: collapse; margin: 1rem 0; }
-            td { border: 1px solid #ccc; padding: 0.5rem; }
-            .result { background: #f5f5f5; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
-    - from: <body>
-      children:
-        - from: <h1>
-          children: "Math Expressions Demo"
-        - from: <p>
-          children: "Testing math expressions"
-        - from: <h2>
-          children: "Math Operations (x=10, y=3)"
-        - from: math_demo
-        - from: <h2>
-          children: "String Concatenation"
-        - from: concat_demo
-
-_test:
-  - math_demo:
-      result:
-        from: "<table>"
-        children:
-          - from: "<tr>"
-            children:
-              - from: "<td>"
-                children: "x"
-              - from: "<td>"
-                children: "y"
-              - from: "<td>"
-                children: "x + y"
-              - from: "<td>"
-                children: "x * y"
-              - from: "<td>"
-                children: "x ** y"
-          - from: "<tr>"
-            children:
-              - from: "<td>"
-                children: "10"
-              - from: "<td>"
-                children: "3"
-              - from: "<td>"
-                children: "13"
-              - from: "<td>"
-                children: "30"
-              - from: "<td>"
-                children: "1000"
-  - concat_demo:
-      result:
-        from: "<div>"
-        class: "result"
-        children: "Hello, World!"
+# String operands are arguments too. Math re-scans strings that look like
+# expressions, so expression="1 + 2" makes result evaluate to 3.
+rescan:
+  expression: $expression
+  result: ${expression}

@@ -1,29 +1,22 @@
-# Rules 15-16: Builtins $map, $reduce, $merge
-
-# $map - callable component (must be a component name)
-double:
-  value: ${$0 * 2}
+# Rules 15-16: Special-form builtins choose how their arguments are evaluated.
+# $map keeps its first argument as a callable and maps it over the second.
+double: ${$0 * 2}
 items: [1, 2, 3]
-mapped: $map($double, $items)
+mapped: $map($double, ${items()})
 
-# $reduce
-inc:
-  value: ${last + $0}
-nums: [1, 2, 3]
-reduced: $reduce($inc, $nums, 0)
+# Object items bind their keys as named arguments.
+add_props: $a + $b
+rows:
+  - {a: 1, b: 2}
+  - {a: 3, b: 4}
+mapped_rows: $map($add_props, ${rows()})
 
-# $merge
-a: [1, 2, 3]
-b: [4, 5, 6]
-merged_arr: $merge($a, $b)
+# $reduce provides last from the previous result; init seeds the first step.
+inc: ${last + $0}
+numbers: [1, 2, 3]
+total: $reduce($inc, ${numbers()}, 0)
 
-obj1: {theme: dark, lang: en}
-obj2: {debug: true}
-config: $merge($obj1, $obj2)
-
-# Note: Builtins require callable components to be defined in the same document
-# and may not work in isolation due to scope resolution
-
-# This example demonstrates the syntax; tests may not pass due to complexity
-
-# No tests for this complex rule
+# $merge eagerly evaluates both values; arrays concatenate, objects merge.
+left: [1, 2, 3]
+right: [4, 5, 6]
+joined: $merge(${left()}, ${right()})

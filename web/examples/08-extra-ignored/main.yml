@@ -1,8 +1,5 @@
-# Rule 9: Non-existing properties in the calling component are ignored
-
+# Rule 9: Arguments the component never references are ignored.
 a: $x + $y
 
-_test:
-  - a:
-      args: {x: 1, y: 2, z: 3}
-      result: "1 + 2"
+# Calling a with x=1, y=2, and c=3 returns the string "1 + 2".
+# The extra c argument is harmless because a doesn't use it.

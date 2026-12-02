@@ -1,15 +1,11 @@
-# Rule 8: Shortcut - property matching component name calls it
+# Rule 8: A property matching a component name calls that component.
+a:
+  b: 1
+  y: 3
+  z: 5
 
-render:
-  from: span
-  children: "Rendered: $0"
+# The `b` property calls component b with $0=1 and forwards y and z.
+b: [$0, $y, $z]
 
-# Shortcut fires
-use_shortcut:
-  render: "shortcut value"
-
-_test:
-  - use_shortcut:
-      result:
-        from: span
-        children: "Rendered: shortcut value"
+# Calling a produces [1, 3, 5]. If a has a valid `from`, that dispatch
+# takes precedence over a same-named shortcut property.

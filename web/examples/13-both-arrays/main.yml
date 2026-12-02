@@ -1,10 +1,11 @@
-# Rule 14: When both the component and its template are arrays
-
+# Rule 14: When both a component and its template are arrays, reduce each
+# input element independently using the template's steps.
 $a:
-  - "{sum: ${x + y}, x: 0}"
-  - "{sum: ${sum + x + y}}"
+  - sum: ${x + y}
+    x: 0
+  - ${sum + x + y}
   - a: $x
-    b: ${2*y}
+    b: ${2 * y}
     sum: $last
 a:
   - x: 1
@@ -12,9 +13,5 @@ a:
   - x: 3
     y: 4
 
-# Note: Both arrays reduce each element independently
-# Each element of `a` starts its own reduce run with that element's properties
-
-# This example demonstrates the syntax; tests may not pass due to complexity
-
-# No tests for this complex rule
+# Each element starts with its own x/y values. Object results overwrite
+# inputs for only the next step; $last carries the previous step's result.

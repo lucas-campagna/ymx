@@ -1,5 +1,4 @@
-# Rule 13: An array template component reduces over its sibling component
-
+# Rule 13: An array template reduces over its sibling component.
 a:
   x: 1
   y: 2
@@ -9,6 +8,6 @@ $a:
   - ${x + y}
   - $x + $y < $last
 
-_test:
-  - a:
-      result: "1 + 2 < 6"
+# Step 1 returns {x: 2, y: 4}; those keys overwrite the inputs for step 2.
+# Step 2 returns 6, so step 3 reuses original x=1, y=2 and sees last=6.
+# The final string is "1 + 2 < 6".

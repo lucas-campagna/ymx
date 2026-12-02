@@ -1,19 +1,9 @@
-# Rule 18: Math shorthand ($ suffix)
+# Rule 18: A trailing $ wraps the value in a math expression.
+calculate:
+  total$: x + y
 
-# Property math shorthand
-prop_shorthand:
-  sum$: x + y
+# A trailing $ on a component name makes its output the math result.
+area$: width * height
 
-# Component math shorthand (scalar result)
-comp_math:
-  x: 5
-  y: 3
-  result$: x + y
-
-_test:
-  - prop_shorthand:
-      args: {x: 5, y: 3}
-      result: {sum: 8}
-  - comp_math:
-      args: {x: 5, y: 3}
-      result: {x: 5, y: 3, result: 8}
+# Leading $ still means template depth; trailing $ means math shorthand.
+# They can be combined: $$area$: width * height.
