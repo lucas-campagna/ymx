@@ -18,6 +18,7 @@ const state = {
     lintFindings: [],
     lintCurrentIndex: 0,
     isLoadingProject: false,
+    projectLoadId: 0,
 };
 
 // Drag and drop state
@@ -32,7 +33,6 @@ const fs = {
     '/': { type: 'folder', children: {} },
     
     init() {
-        console.log('fs.init: starting');
         // Create default example files
         this.createFile('/main.yml', `main:
   message: "Hello, YMX!"
@@ -89,7 +89,6 @@ formatter:
   name: "YMX"
   version: 1
   display: "\${upper(name)} v\${version}"`);
-    console.log('fs.init: completed, state.files keys =', Array.from(state.files.keys()));
     },
 
     createFolder(path) {
@@ -108,7 +107,6 @@ formatter:
     },
 
     createFile(path, content = '') {
-        console.log('createFile: path =', path);
         const parts = path.split('/').filter(Boolean);
         const fileName = parts.pop();
         const folderPath = '/' + parts.join('/');
@@ -122,7 +120,6 @@ formatter:
         
         current.children[fileName] = { type: 'file', content };
         state.files.set(path, { content, dirty: false, language: this.getLanguage(fileName) });
-        console.log('createFile: state.files.set done, path =', path, 'state.files size =', state.files.size);
     },
 
     deleteItem(path) {
@@ -365,6 +362,7 @@ let elements = {};
 function initElements() {
     elements = {
         fileTree: document.getElementById('file-tree'),
+        projectSelector: document.getElementById('project-selector'),
         tabs: document.getElementById('tabs'),
         editor: document.getElementById('editor'),
         previewContent: document.getElementById('preview-content'),
@@ -465,7 +463,6 @@ function initEditor() {
 // ============================================================================
 
 function renderFileTree() {
-    console.log('renderFileTree called, fs state:', fs['/'].children);
     elements.fileTree.innerHTML = '';
     renderFolder('/', '/', 0);
 }
@@ -667,7 +664,9 @@ function switchTab(path) {
     updateTabs();
     updateFileTreeSelection();
     updateFileInfo();
-    scheduleRender();
+    if (!state.isLoadingProject) {
+        scheduleRender();
+    }
 }
 
 function closeTab(path) {
@@ -1413,132 +1412,132 @@ const exampleProjects = {
 
 // Load example project
 async function loadExampleProject(projectKey) {
-    console.log('loadExampleProject called with:', projectKey);
-    
     if (!projectKey || !exampleProjects[projectKey]) {
-        console.log('Invalid project key:', projectKey);
         if (elements.projectSelector) {
             elements.projectSelector.value = '';
         }
         return;
     }
-    
-    // Set flag to suppress rendering during project load
+
+    const loadId = ++state.projectLoadId;
     state.isLoadingProject = true;
-    
-    // Clear all open tabs
+
     while (state.openTabs.length > 0) {
         closeTab(state.openTabs[0]);
     }
-    
-    // Clear example projects from virtual filesystem
+
     clearExampleProjects();
-    
+
     const baseUrl = '/examples/' + projectKey + '/';
-    console.log('Loading project from:', baseUrl);
     updateStatus('Loading example...');
-    
+
     try {
-        // First, try to get directory listing to find all files
         const files = await fetchProjectFiles(baseUrl);
-        console.log('Found files:', files);
-        
         if (files.length === 0) {
             throw new Error('No files found in project');
         }
-        
-        // Fetch all files
-        const fileMap = new Map();
+
+        const yamlFiles = new Map();
         for (const fileName of files) {
-            const fileUrl = baseUrl + fileName;
-            const response = await fetch(fileUrl);
-            if (response.ok) {
-                const content = await response.text();
-                const filePath = '/examples/' + projectKey + '/' + fileName;
-                fs.createFile(filePath, content);
-                console.log('Created file:', filePath);
-                fileMap.set(filePath, content);
+            const response = await fetch(new URL(fileName, new URL(baseUrl, window.location.href)));
+            if (!response.ok) continue;
+
+            const content = await response.text();
+            const filePath = '/' + fileName;
+            fs.createFile(filePath, content);
+
+            if (/\.(yml|yaml)$/i.test(fileName)) {
+                yamlFiles.set(fileName, content);
             }
+
+            if (loadId !== state.projectLoadId) return;
         }
-        
-        if (fileMap.size === 0) {
-            throw new Error('Failed to load any project files');
+
+        if (yamlFiles.size === 0) {
+            throw new Error('No YAML files found in project');
         }
-        
-        // Load all files into ymx
+
+        const mainFileName = yamlFiles.has('main.yml')
+            ? 'main.yml'
+            : yamlFiles.has('main.yaml')
+                ? 'main.yaml'
+                : null;
+        if (!mainFileName) {
+            throw new Error('Project must contain main.yml or main.yaml');
+        }
+
         state.ymxInstance.clear();
-        state.ymxInstance.parse_map(fileMap);
-        
-        // Open the main file
-        const mainFilePath = '/examples/' + projectKey + '/main.yml';
+        state.ymxInstance.parse_map(yamlFiles);
+
+        if (loadId !== state.projectLoadId) return;
+
+        renderFileTree();
+        const mainFilePath = '/' + mainFileName;
         openFile(mainFilePath);
-        
+
         updateStatus('Example loaded: ' + projectKey);
     } catch (error) {
+        if (loadId !== state.projectLoadId) return;
         console.error('Failed to load example:', error);
         showToast('Failed to load example: ' + error.message);
         updateStatus('Error loading example');
     } finally {
-        state.isLoadingProject = false;
+        if (loadId === state.projectLoadId) {
+            state.isLoadingProject = false;
+            if (state.activeFile) scheduleRender();
+        }
     }
 }
 
-// Fetch list of files in project directory by trying to get directory listing
+// Fetch the project files from its static directory listing.
 async function fetchProjectFiles(baseUrl) {
-    try {
-        // Try to fetch directory listing
-        const response = await fetch(baseUrl);
-        if (!response.ok) {
-            console.log('Directory listing not available, trying main.yml only');
-            return ['main.yml'];
-        }
-        
-        const html = await response.text();
-        // Parse HTML directory listing for file links
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-        const links = doc.querySelectorAll('a');
-        
-        const files = [];
-        for (const link of links) {
+    const base = new URL(baseUrl, window.location.href);
+    const files = new Set();
+    const visitedDirectories = new Set();
+
+    async function visitDirectory(directoryUrl) {
+        const directory = new URL(directoryUrl);
+        if (directory.origin !== base.origin || !directory.pathname.startsWith(base.pathname)) return;
+        if (visitedDirectories.has(directory.href)) return;
+        visitedDirectories.add(directory.href);
+
+        const response = await fetch(directory.href);
+        if (!response.ok) return;
+
+        const document = new DOMParser().parseFromString(await response.text(), 'text/html');
+        for (const link of document.querySelectorAll('a[href]')) {
             const href = link.getAttribute('href');
-            if (href && !href.startsWith('?') && !href.startsWith('/') && !href.endsWith('/') && !href.startsWith('.')) {
-                // Filter for YAML/yml files
-                if (href.endsWith('.yml') || href.endsWith('.yaml')) {
-                    files.push(href);
-                }
+            if (!href || href.startsWith('#') || href.startsWith('?')) continue;
+
+            const linkedUrl = new URL(href, directory);
+            if (linkedUrl.origin !== base.origin || !linkedUrl.pathname.startsWith(base.pathname)) continue;
+
+            const relativePath = decodeURIComponent(linkedUrl.pathname.slice(base.pathname.length));
+            if (!relativePath || relativePath.split('/').some(part => part.startsWith('.'))) continue;
+
+            if (linkedUrl.pathname.endsWith('/')) {
+                await visitDirectory(linkedUrl.href);
+            } else {
+                files.add(relativePath);
             }
         }
-        
-        if (files.length > 0) {
-            console.log('Found files from directory listing:', files);
-            return files;
-        }
-    } catch (e) {
-        console.log('Could not fetch directory listing:', e);
     }
-    
-    // Fallback: just return main.yml
-    return ['main.yml'];
+
+    try {
+        await visitDirectory(base.href);
+    } catch (error) {
+        console.warn('Could not read project directory listing:', error);
+    }
+
+    if (files.size === 0) return ['main.yml', 'README.md'];
+    return [...files].sort();
 }
 
 // Clear example projects from virtual filesystem - aggressive reset
 function clearExampleProjects() {
-    console.log('clearExampleProjects: clearing all files');
-    
-    // Reset entire filesystem to just root folder
     fs['/'] = { type: 'folder', children: {} };
     state.files.clear();
     state.folders.clear();
-    
-    // Re-create examples folder
-    fs['/'].children.examples = { type: 'folder', children: {} };
-    state.folders.add('/examples');
-    
-    console.log('clearExampleProjects: filesystem reset complete');
-    console.log('fs state:', fs['/'].children);
-    
-    // Refresh file tree
     renderFileTree();
 }
 
@@ -1922,13 +1921,6 @@ window.addEventListener('resize', () => {
     
     // Reinitialize resize handles on breakpoint change
     initResizeHandle();
-
-    // Project selector
-    if (elements.projectSelector) {
-        elements.projectSelector.addEventListener("change", (e) => {
-            loadExampleProject(e.target.value);
-        });
-    }
 });
 
 // ============================================================================
@@ -1983,11 +1975,9 @@ function showToast(message) {
 // ============================================================================
 
 function scheduleRender() {
-    console.log('scheduleRender called, state.files keys =', Array.from(state.files.keys()));
-    console.trace('scheduleRender called from');
+    if (state.isLoadingProject) return;
     clearTimeout(state.renderDebounce);
     state.renderDebounce = setTimeout(() => {
-        console.log('scheduleRender: calling render, state.files keys =', Array.from(state.files.keys()));
         render();
     }, 300);
 }
