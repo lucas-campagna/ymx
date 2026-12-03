@@ -1387,27 +1387,27 @@ function setupEventListeners() {
 
 // Example projects data
 const exampleProjects = {
-    '01-components-basics': '/examples/01-components-basics/main.yml',
-    '02-inline-calls': '/examples/02-inline-calls/main.yml',
-    '03-positional-args': '/examples/03-positional-args/main.yml',
-    '04-templates': '/examples/04-templates/main.yml',
-    '05-from-dispatch': '/examples/05-from-dispatch/main.yml',
-    '06-math': '/examples/06-math/main.yml',
-    '07-shortcut': '/examples/07-shortcut/main.yml',
-    '08-extra-ignored': '/examples/08-extra-ignored/main.yml',
-    '09-required-props': '/examples/09-required-props/main.yml',
-    '10-three-step-pipeline': '/examples/10-three-step-pipeline/main.yml',
-    '11-array-map': '/examples/11-array-map/main.yml',
-    '12-array-reduce': '/examples/12-array-reduce/main.yml',
-    '13-both-arrays': '/examples/13-both-arrays/main.yml',
-    '14-builtins-map-reduce': '/examples/14-builtins-map-reduce/main.yml',
-    '15-optional-props': '/examples/15-optional-props/main.yml',
-    '16-math-shorthand': '/examples/16-math-shorthand/main.yml',
-    '17-shell-components': '/examples/17-shell-components/main.yml',
-    '18-html-renderer': '/examples/18-html-renderer/main.yml',
-    '19-ipc-components': '/examples/19-ipc-components/main.yml',
-    '20-brace-calls': '/examples/20-brace-calls/main.yml',
-    '21-all-rules': '/examples/21-all-rules/main.yml'
+    '01-components-basics': 'examples/01-components-basics/',
+    '02-inline-calls': 'examples/02-inline-calls/',
+    '03-positional-args': 'examples/03-positional-args/',
+    '04-templates': 'examples/04-templates/',
+    '05-from-dispatch': 'examples/05-from-dispatch/',
+    '06-math': 'examples/06-math/',
+    '07-shortcut': 'examples/07-shortcut/',
+    '08-extra-ignored': 'examples/08-extra-ignored/',
+    '09-required-props': 'examples/09-required-props/',
+    '10-three-step-pipeline': 'examples/10-three-step-pipeline/',
+    '11-array-map': 'examples/11-array-map/',
+    '12-array-reduce': 'examples/12-array-reduce/',
+    '13-both-arrays': 'examples/13-both-arrays/',
+    '14-builtins-map-reduce': 'examples/14-builtins-map-reduce/',
+    '15-optional-props': 'examples/15-optional-props/',
+    '16-math-shorthand': 'examples/16-math-shorthand/',
+    '17-shell-components': 'examples/17-shell-components/',
+    '18-html-renderer': 'examples/18-html-renderer/',
+    '19-ipc-components': 'examples/19-ipc-components/',
+    '20-brace-calls': 'examples/20-brace-calls/',
+    '21-all-rules': 'examples/21-all-rules/'
 };
 
 // Load example project
@@ -1428,7 +1428,7 @@ async function loadExampleProject(projectKey) {
 
     clearExampleProjects();
 
-    const baseUrl = '/examples/' + projectKey + '/';
+    const baseUrl = new URL(exampleProjects[projectKey], import.meta.url);
     updateStatus('Loading example...');
 
     try {
@@ -1532,7 +1532,7 @@ async function fetchProjectFiles(baseUrl) {
         console.warn('Could not read project directory listing:', error);
     }
 
-    if (files.size === 0) return ['main.yml', 'README.md'];
+    if (files.size === 0) return ['main.yml', 'main.yaml'];
     return [...files].sort();
 }
 
