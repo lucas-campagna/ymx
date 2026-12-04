@@ -20,7 +20,7 @@ use ymx_core::ir::{Args, Value};
 use ymx_core::namespace::{Definition, extract_document, DefClass};
 use ymx_core::parse::{Key, Node, parse_document};
 use ymx_core::project::{Format, Options, PlainMode, Project};
-use ymx_core::render::{DefaultHtmlRenderer, HtmlRenderer};
+use ymx_core::render::{render_html_if_explicit, DefaultHtmlRenderer, HtmlRenderer};
 use ymx_core::resolve::compile_component;
 use ymx_lint::{lint_project, LintConfig};
 
@@ -492,6 +492,10 @@ impl Ymx {
                     *last_result.lock().unwrap() = Some(value.clone());
 
                     let result_obj = js_sys::Object::new();
+                    let auto_html = render_html_if_explicit(&value)
+                        .map(|html| JsValue::from_str(&html))
+                        .unwrap_or(JsValue::NULL);
+                    js_sys::Reflect::set(&result_obj, &"autoHtml".into(), &auto_html).unwrap();
                     let value_for_html = value.clone();
                     let value_for_pdf = value.clone();
                     let value_for_json = value.clone();

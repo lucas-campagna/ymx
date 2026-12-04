@@ -2238,8 +2238,11 @@ async function renderPreview(result) {
     
     switch (state.viewMode) {
         case 'json': {
+            const previewText = typeof result.autoHtml === 'string'
+                ? result.autoHtml
+                : formatJson(result.json);
             preview.innerHTML = `
-                <pre class="preview-json">${escapeHtml(formatJson(result.json))}</pre>
+                <pre class="preview-json">${escapeHtml(previewText)}</pre>
             `;
             break;
         }
