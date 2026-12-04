@@ -887,7 +887,6 @@ body {
     
     .preview-html,
     .preview-json,
-    .preview-code,
     .preview-ymx {
         font-size: 0.65rem;
         padding: 8px;
@@ -1013,7 +1012,6 @@ pre.preview-page {
     word-break: break-word;
 }
 
-.preview-code,
 .preview-ymx {
     background: var(--bg-tertiary);
     border-radius: 6px;
@@ -1064,7 +1062,6 @@ pre.preview-page {
     }
     
     .preview-json,
-    .preview-code,
     .preview-ymx {
         font-size: 0.65rem;
         padding: 8px;

@@ -10,7 +10,7 @@ const state = {
     folders: new Set(), // folder paths
     activeFile: null,
     openTabs: [], // array of file paths
-    viewMode: 'code', // code, page, pdf
+    viewMode: 'json', // json, page, pdf
     renderDebounce: null,
     lintDebounce: null,
     ymxInstance: null,
@@ -1310,28 +1310,12 @@ function setupEventListeners() {
 
     // Download button
     elements.downloadBtn.addEventListener('click', async () => {
-        if (!state.activeFile) return;
+        if (!state.activeFile || !state.ymxInstance) return;
         
         const fileState = state.files.get(state.activeFile);
         if (!fileState) return;
 
         try {
-            if (state.viewMode === 'code') {
-                const code = editor?.getModel() ? editor.getValue() : fileState.content;
-                fileState.content = code;
-                const filename = state.activeFile.split('/').pop() || 'main.yml';
-                const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                a.click();
-                URL.revokeObjectURL(url);
-                return;
-            }
-
-            if (!state.ymxInstance) return;
-
             // Build a Map of all .yml files in the virtual filesystem
             const fileMap = new Map();
             for (const [path, f] of state.files) {
@@ -1357,6 +1341,11 @@ function setupEventListeners() {
             let content, filename, mimeType;
             
             switch (state.viewMode) {
+                case 'json':
+                    content = formatJson(result.json);
+                    filename = 'output.json';
+                    mimeType = 'application/json';
+                    break;
                 case 'page':
                     content = result.asHtml();
                     filename = 'output.html';
@@ -2033,6 +2022,8 @@ async function lint() {
 }
 
 async function render() {
+    if (!state.ymxInstance) return;
+
     // Sync editor content to fileState if there's an active file
     if (state.activeFile && editor?.getModel()) {
         const fileState = state.files.get(state.activeFile);
@@ -2041,14 +2032,6 @@ async function render() {
         }
     }
 
-    if (state.viewMode === 'code') {
-        renderCodePreview();
-        updateStatus('Ready');
-        return;
-    }
-
-    if (!state.ymxInstance) return;
-    
     console.log('render: state.files keys =', Array.from(state.files.keys()));
     
     updateStatus('Rendering...');
@@ -2254,8 +2237,10 @@ async function renderPreview(result) {
     const preview = elements.previewContent;
     
     switch (state.viewMode) {
-        case 'code': {
-            renderCodePreview();
+        case 'json': {
+            preview.innerHTML = `
+                <pre class="preview-json">${escapeHtml(formatJson(result.json))}</pre>
+            `;
             break;
         }
         
@@ -2304,20 +2289,12 @@ async function renderPreview(result) {
     }
 }
 
-function renderCodePreview() {
-    const fileState = state.activeFile ? state.files.get(state.activeFile) : null;
-    if (!fileState) {
-        elements.previewContent.innerHTML = `
-            <div class="preview-placeholder">
-                <p>Select a file to view its code</p>
-            </div>
-        `;
-        return;
+function formatJson(json) {
+    try {
+        return JSON.stringify(JSON.parse(json), null, 2);
+    } catch {
+        return json;
     }
-
-    elements.previewContent.innerHTML = `
-        <pre class="preview-code">${escapeHtml(fileState.content)}</pre>
-    `;
 }
 
 function renderError(message) {
