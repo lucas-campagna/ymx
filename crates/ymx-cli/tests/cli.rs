@@ -12,6 +12,8 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use yaml_rust2::{Yaml, YamlLoader};
+
 static COUNTER: AtomicU32 = AtomicU32::new(0);
 
 /// Unique-per-test temp directory; removed on drop (best effort).
@@ -81,16 +83,25 @@ fn compile_success_emits_pretty_json_to_stdout() {
 }
 
 #[test]
-fn pretty_flag_emits_multiline_json_to_stdout() {
+fn pretty_flag_is_accepted_and_json_is_pretty_by_default() {
     let dir = TempDir::new();
     dir.write("main.yml", "main:\n  a: 2\n  b: 3\n");
 
-    let out = ymx(&["--pretty", dir.path().join("main.yml").to_str().unwrap()]);
-    assert!(out.0.status.success(), "stderr: {}", stderr(&out.0));
-    let stdout = stdout(&out.0);
-    assert!(stdout.contains('\n'), "pretty is multiline: {stdout}");
-    assert!(stdout.contains("\"a\":"), "pretty: {stdout}");
-    assert!(stdout.contains("\"b\":"), "pretty: {stdout}");
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+    let default = ymx(&[&path]);
+    let pretty = ymx(&["--pretty", &path]);
+    assert!(default.0.status.success(), "stderr: {}", stderr(&default.0));
+    assert!(pretty.0.status.success(), "stderr: {}", stderr(&pretty.0));
+    assert_eq!(
+        stdout(&pretty.0),
+        stdout(&default.0),
+        "--pretty is redundant because JSON is already pretty by default"
+    );
+    assert!(
+        stdout(&pretty.0).contains('\n'),
+        "pretty JSON: {}",
+        stdout(&pretty.0)
+    );
 }
 
 #[test]
@@ -181,6 +192,126 @@ fn format_diagnostics_on_compile_error_renders_diagnostic_to_stderr() {
         stderr(&out.0).contains("E002"),
         "stderr renders E002: {}",
         stderr(&out.0)
+    );
+}
+
+#[test]
+fn format_accepts_json_pdf_diagnostics_and_rejects_removed_formats() {
+    let dir = TempDir::new();
+    dir.write("main.yml", "main:\n  from: <p>\n  children: YMX CLI PDF\n");
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+
+    for fmt in ["json", "diagnostics", "pdf"] {
+        let out = ymx(&["-f", fmt, &path]);
+        assert_eq!(
+            out.0.status.code(),
+            Some(0),
+            "-f {fmt} should be accepted\nstderr: {}\nstdout bytes: {}",
+            stderr(&out.0),
+            out.0.stdout.len()
+        );
+        if fmt == "diagnostics" {
+            assert_eq!(out.0.stdout, b"", "diagnostics format has empty stdout");
+        } else if fmt == "pdf" {
+            assert!(
+                out.0.stdout.starts_with(b"%PDF-"),
+                "PDF format should emit a PDF document"
+            );
+        } else {
+            serde_json::from_slice::<serde_json::Value>(&out.0.stdout)
+                .expect("json format should emit valid JSON");
+        }
+    }
+
+    for fmt in ["compact", "html", "yaml"] {
+        let out = ymx(&["-f", fmt, &path]);
+        assert_eq!(
+            out.0.status.code(),
+            Some(2),
+            "-f {fmt} should be a usage error"
+        );
+        assert_eq!(stdout(&out.0), "", "no output for rejected format {fmt}");
+        let err = stderr(&out.0);
+        assert!(
+            err.contains(fmt) && err.contains("json`, `yml`, `pdf`, or `diagnostics"),
+            "stderr should name the rejected and accepted formats: {err}"
+        );
+    }
+}
+
+#[test]
+fn format_yml_preserves_insertion_order_and_scalar_types() {
+    let dir = TempDir::new();
+    dir.write(
+        "main.yml",
+        "main:\n  second: 2\n  first: \"3\"\n  float: 2.0\n  flag: true\n  nothing: null\n  items:\n    - 1\n    - \"false\"\n",
+    );
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+
+    let out = ymx(&["-f", "yml", &path]);
+    assert_eq!(out.0.status.code(), Some(0), "stderr: {}", stderr(&out.0));
+    let rendered = stdout(&out.0);
+    assert_eq!(
+        rendered,
+        "---\nsecond: 2\nfirst: \"3\"\nfloat: 2.0\nflag: true\nnothing: ~\nitems:\n  - 1\n  - \"false\""
+    );
+
+    let documents = YamlLoader::load_from_str(&rendered).expect("valid YAML output");
+    assert_eq!(documents.len(), 1);
+    let Yaml::Hash(fields) = &documents[0] else {
+        panic!("YAML output should be a mapping");
+    };
+    let keys: Vec<&str> = fields
+        .keys()
+        .map(|key| match key {
+            Yaml::String(key) => key.as_str(),
+            other => panic!("expected string object key, got {other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        keys,
+        vec!["second", "first", "float", "flag", "nothing", "items"]
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("second".into())),
+        Some(&Yaml::Integer(2))
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("first".into())),
+        Some(&Yaml::String("3".into()))
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("float".into())),
+        Some(&Yaml::Real("2.0".into()))
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("flag".into())),
+        Some(&Yaml::Boolean(true))
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("nothing".into())),
+        Some(&Yaml::Null)
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("items".into())),
+        Some(&Yaml::Array(vec![
+            Yaml::Integer(1),
+            Yaml::String("false".into())
+        ]))
+    );
+
+    let output_path = dir.path().join("result.txt").to_string_lossy().to_string();
+    let file_out = ymx(&["-f", "yml", "--output", &output_path, &path]);
+    assert_eq!(
+        file_out.0.status.code(),
+        Some(0),
+        "stderr: {}",
+        stderr(&file_out.0)
+    );
+    assert_eq!(stdout(&file_out.0), "", "no stdout when --output is set");
+    assert_eq!(
+        fs::read_to_string(output_path).expect("YAML output file"),
+        rendered
     );
 }
 
@@ -304,6 +435,18 @@ fn help_flag_exits_zero() {
         assert!(
             stdout.contains("ymx lint <path>"),
             "{arg}: must document the lint subcommand"
+        );
+        assert!(
+            stdout.contains("json, yml, pdf, diagnostics"),
+            "{arg}: must list the supported compile output formats"
+        );
+        assert!(
+            stdout.contains("already the default for JSON"),
+            "{arg}: must describe --pretty accurately"
+        );
+        assert!(
+            !stdout.contains("compact"),
+            "{arg}: must not advertise compact output"
         );
         // No diagnostics on --help — stderr is empty.
         assert_eq!(stderr(&out.0), "", "{arg}: stderr must be empty");
@@ -660,7 +803,7 @@ fn lint_rejects_unsupported_formats_with_usage_exit_code() {
     dir.write("main.yml", "main: 1\n");
     let path = dir.path().join("main.yml").to_string_lossy().to_string();
 
-    for fmt in ["compact", "html", "pdf"] {
+    for fmt in ["compact", "html", "pdf", "yml", "yaml"] {
         assert_exit(&["lint", "--format", fmt, &path], 2);
     }
 }

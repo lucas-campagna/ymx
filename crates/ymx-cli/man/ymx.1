@@ -26,8 +26,9 @@ components from other YAML files. Imported components become available in the
 importing file's namespace, and transitively re-exported imports are available
 to callers of the importing file.
 
-The compiler applies rules 1\\(en22 of the YMX language. The output is a
-JSON-encoded value (an object, array, string, number, bool, or null).
+The compiler applies rules 1\\(en22 of the YMX language. By default, the output
+is a JSON-encoded value (an object, array, string, number, bool, or null);
+\fB--format\fR can select JSON, YAML, PDF, or diagnostics output.
 
 .SH "MULTI-FILE PROJECTS"
 
@@ -202,14 +203,16 @@ Promote only template names (those starting with \fB$\fR) into the global
 namespace. Regular components remain namespaced. Mutually exclusive with
 \fB--plain\fR. Overrides \fB_ymx.plain\fR in the entry file.
 .TP
-.B -f, --format <json|diagnostics|compact>
-Output format. \fBjson\fR (default) emits the compiled JSON value.
-\fBcompact\fR emits compact JSON (no whitespace). \fBdiagnostics\fR emits
-no JSON on success; on any diagnostic it lists each error to stderr.
+.B -f, --format <json|yml|pdf|diagnostics>
+Output format. \fBjson\fR (default) emits the compiled value as pretty JSON.
+\fByml\fR emits YAML while preserving object insertion order and native scalar
+types. \fBpdf\fR renders the value through the internal HTML renderer and
+converts it to PDF. \fBdiagnostics\fR emits no output on success; diagnostics
+are written to stderr on failure.
 .TP
 .B --pretty
-Pretty-print JSON output. Implies \fB--format json\fR and forces
-indentation. Mutually exclusive with \fB--format compact\fR.
+Request pretty-printed JSON output. JSON is already pretty-printed by default,
+so this accepted flag is redundant and has no effect on other formats.
 
 .SS "Execution and IPC"
 
@@ -812,7 +815,7 @@ Compile a specific component:
 .fi
 .PP
 
-Pretty-print JSON output:
+Request pretty-printed JSON output (the default):
 .PP
 .nf
     ymx main.yml --pretty
@@ -982,8 +985,8 @@ Field@Type@Default@Notes
 _
 max_depth@integer@256@Recursion cap for templates, calls, brace calls, IPC
 from_keyword@string@from@Override the dispatch keyword
-format@string@json@Output format: json, compact, diagnostics
-pretty@boolean@false@Pretty-print JSON (implies format json)
+format@string@json@Entry-file _ymx accepts json or diagnostics
+pretty@boolean@false@JSON is pretty by default; this accepted setting is redundant
 plain@enum@namespaced@Template promotion: namespaced, true, false
 allowed_backends@list@[sh,pw]@Allowed shell backends
 allowed_ipc@list@all@Allowed IPC runner names (empty = allow all)

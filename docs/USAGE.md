@@ -49,7 +49,7 @@ card:
 
 # Apply an HTML template to the card component's output
 $card:
-  from: div
+  from: <div>
   class: "card"
   children: "$name ($email)"
 ```

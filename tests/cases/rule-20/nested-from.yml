@@ -4,5 +4,5 @@ _test:
     result: "<div><span>inner text</span></div>"
 
 nested:
-  div:
-    span: "inner text"
+  <div>:
+    <span>: "inner text"

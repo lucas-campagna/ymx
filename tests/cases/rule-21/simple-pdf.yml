@@ -1,5 +1,5 @@
 main:
-  from: div
+  from: <div>
   children: Hello PDF World
 
 _test:

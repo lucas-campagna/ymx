@@ -13,17 +13,17 @@ _test:
     result: "<input readonly>"
 
 disabled_true:
-  from: input
+  from: <input>
   disabled: true
 
 disabled_false:
-  from: input
+  from: <input>
   disabled: false
 
 checked_true:
-  from: input
+  from: <input>
   checked: true
 
 readonly_true:
-  from: input
+  from: <input>
   readonly: true

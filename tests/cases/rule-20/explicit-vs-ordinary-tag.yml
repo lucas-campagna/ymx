@@ -1,0 +1,18 @@
+div_data:
+  div: 123
+
+div_data_html:
+  div: 123
+
+explicit_div_html:
+  <div>: 123
+
+_test:
+  div_data:
+    div: 123
+  div_data_html:
+    format: html
+    result: "123"
+  explicit_div_html:
+    format: html
+    result: "<div>123</div>"

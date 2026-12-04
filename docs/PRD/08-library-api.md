@@ -24,7 +24,7 @@ pub struct Diagnostic {
     pub message: String,
 }
 
-pub enum Format { Json, Diagnostics }
+pub enum Format { Json, Yml, Pdf, Diagnostics }
 
 /// Namespace-promotion mode for `_ymx.plain` / `--plain` / `--plain-template`.
 pub enum PlainMode { False, All, TemplatesOnly }
@@ -201,6 +201,8 @@ pub struct CliOverrides {
 pub fn extract_options(project: &Project, cli: &CliOverrides) -> Result<Options, Vec<Diagnostic>>;
 ```
 
+The compile-mode CLI accepts `json`, `yml`, `pdf`, and `diagnostics` as `--format` values. This does not broaden `_ymx.format`: entry-file front matter continues to accept only `json` and `diagnostics` (see [Project metadata](06-project-metadata.md#_ymx--front-matter)). `ymx lint` likewise accepts only `json` and `diagnostics`.
+
 ### `ymx-test` — inline tests
 
 ```rust
@@ -250,5 +252,6 @@ pub struct ParsedCli {
 
 ### Serialization & errors
 
-- `Value` serializes to JSON with insertion-ordered object keys (`serde_json` + `preserve_order`). On success with `format = Json`, callers serialize `Value` (pretty or compact per `pretty`); with `format = Diagnostics`, there are no diagnostics to emit on success.
+- `compile` and `compile_component` return the resolved `Value` IR regardless of `Options.format`; formatting is performed by the caller or CLI. The CLI emits JSON for `Format::Json`, YAML for `Format::Yml`, and PDF for `Format::Pdf` (the value is rendered through the HTML renderer before PDF conversion). `Format::Diagnostics` emits no compiled value on success. The CLI's `html` and `compact` format names are not accepted; `--pretty` remains a separate JSON formatting option. JSON serialization preserves object-key insertion order (`serde_json` + `preserve_order`).
+- The CLI's `--output` writes the selected output format, with PDF written as binary. The direct library API returns `Value`; it does not write output files or render PDF.
 - `Err(Vec<Diagnostic>)` from `load_project`/`compile`/`extract_options`/`parse_tests` carries all errors collected during namespace resolution, front-matter validation, or compilation; the CLI renders them per the *Diagnostics* format.

@@ -1,8 +1,9 @@
 ## Features
 
-**v1**
+**Current**
 
-- Compile a directory of YAML files into a JSON document, applying rules 1–16.
+- Compile a directory of YAML files through resolver rules 1–22 and emit JSON (default), YAML (`yml`), PDF, or diagnostics from the CLI.
+- Use the HTML renderer (rule 20) as part of PDF generation; HTML is not a direct CLI output format.
 - Configurable compile flags (see CLI).
 - Compile multi-file, directory-scoped projects; file-path entry addressing (`main.main`, `a.b.c`) and namespace promotion via `_ymx.plain` / `--plain` / `--plain-template`.
 - Structured diagnostics reporting file path, line, column, and component name where an issue occurred, plus an error code.
@@ -14,7 +15,6 @@
 
 **Later**
 
-- PDF renderer.
 - WEB service (REST endpoint that compiles submitted YAML).
 - Swappable math/engine backends.
 - User-defined builtins via a plugin system.

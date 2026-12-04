@@ -10,10 +10,10 @@ _test:
     result: "<p>true</p>"
 
 string_child:
-  p: hello
+  <p>: hello
 
 int_child:
-  p: 42
+  <p>: 42
 
 bool_child:
-  p: true
+  <p>: true

@@ -6,7 +6,7 @@
 //!   `ymx <path> [flags]`
 //!   `ymx lint <path> [flags]`
 //!   -e, --entry <path>  -m, --max-depth <n>   --pretty
-//!   -f, --format <json|diagnostics>
+//!   -f, --format <json|yml|pdf|diagnostics>
 //!   -o, --output <file>
 //!   -t, --test           -h, --help
 //!   --deny <codes>       --allow <codes>      --fail-on <level>
@@ -432,15 +432,14 @@ pub fn parse(args: &[String]) -> Result<ParseOutcome, ParseError> {
                 } else {
                     match raw.as_str() {
                         "json" => Format::Json,
-                        "compact" => Format::Compact,
-                        "html" => Format::Html,
+                        "yml" => Format::Yml,
                         "pdf" => Format::Pdf,
                         "diagnostics" => Format::Diagnostics,
                         other => {
                             return Err(ParseError {
                                 message: format!(
-                                    "--format: `{other}` is not `json`, `compact`, `html`, `pdf`, or `diagnostics`"
-                                ),
+                                "--format: `{other}` is not `json`, `yml`, `pdf`, or `diagnostics`"
+                            ),
                             })
                         }
                     }
@@ -813,24 +812,33 @@ mod tests {
     }
 
     #[test]
-    fn format_parses_json_compact_and_diagnostics() {
-        let c = cli_of(&["--format", "json", "proj/main.yml"]);
-        assert_eq!(c.format, Some(Format::Json));
+    fn format_parses_only_supported_compile_formats() {
+        for (raw, expected) in [
+            ("json", Format::Json),
+            ("yml", Format::Yml),
+            ("pdf", Format::Pdf),
+            ("diagnostics", Format::Diagnostics),
+        ] {
+            let c = cli_of(&["--format", raw, "proj/main.yml"]);
+            assert_eq!(c.format, Some(expected), "format: {raw}");
+        }
 
-        let c = cli_of(&["--format", "compact", "proj/main.yml"]);
-        assert_eq!(c.format, Some(Format::Compact));
+        assert_eq!(
+            cli_of(&["-f", "yml", "proj/main.yml"]).format,
+            Some(Format::Yml)
+        );
 
-        let c = cli_of(&["--format", "diagnostics", "proj/main.yml"]);
-        assert_eq!(c.format, Some(Format::Diagnostics));
-
-        let err = err_of(&["--format", "xml", "proj/main.yml"]);
-        assert!(err.message.contains("xml"));
-    }
-
-    #[test]
-    fn format_parses_pdf() {
-        let c = cli_of(&["--format", "pdf", "proj/main.yml"]);
-        assert_eq!(c.format, Some(Format::Pdf));
+        for raw in ["compact", "html", "yaml", "xml"] {
+            let err = err_of(&["--format", raw, "proj/main.yml"]);
+            assert!(
+                err.message.contains(raw),
+                "format `{raw}` should be rejected: {err:?}"
+            );
+            assert!(
+                err.message.contains("json`, `yml`, `pdf`, or `diagnostics"),
+                "supported formats should be listed: {err:?}"
+            );
+        }
     }
 
     #[test]
@@ -1265,7 +1273,7 @@ mod tests {
             Some(Format::Diagnostics)
         );
 
-        for fmt in ["compact", "html", "pdf"] {
+        for fmt in ["compact", "html", "yml", "pdf", "yaml"] {
             let err = err_of(&["lint", "--format", fmt, "proj/main.yml"]);
             assert!(err.message.contains("not supported"), "{fmt}: {err:?}");
         }

@@ -10,18 +10,18 @@ _test:
     result: "<div class=\"active visible\">text</div>"
 
 class_string:
-  div: text
+  <div>: text
   class: "a b c"
 
 class_array:
-  div: text
+  <div>: text
   class:
     - a
     - b
     - c
 
 class_object:
-  div: text
+  <div>: text
   class:
     active: true
     hidden: false

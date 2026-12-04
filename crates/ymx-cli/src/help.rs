@@ -9,7 +9,7 @@
 
 /// The `ymx` manual page. Rendered verbatim to stdout on `--help` / `-h`.
 pub const MAIN_MANUAL: &str = "\
-ymx 0.1.0 — YAML → JSON compiler for YMX v1
+ymx 0.1.0 — YAML compiler for YMX
 
 Usage: ymx [path] [flags]
        ymx lint <path> [flags]
@@ -23,8 +23,8 @@ Stdin modes (implicit, no flag needed):
 Options:
   -e, --entry <comp>       Entry component within the file (default: main)
   -m, --max-depth <n>      Recursion limit (default: 256)
-  -f, --format <fmt>       Output format: json, compact, or diagnostics (default: json)
-      --pretty             Force pretty JSON with -f compact
+  -f, --format <fmt>       Output format: json, yml, pdf, diagnostics (default: json)
+      --pretty             Request pretty JSON (already the default for JSON; no effect otherwise)
   -o, --output <file>      Write to file instead of stdout
   -t, --test               Run inline `_test` blocks instead of compiling
       --watch <path>        Watch a file or directory for changes and re-compile on save

@@ -19,7 +19,7 @@ _test:
     result: "<div data-config=\"{'a':1,'b':2}\">content</div>"
 
 data_attrs:
-  div: content
+  <div>: content
   data-id: "123"
   data-values:
     - 1
@@ -27,23 +27,23 @@ data_attrs:
     - 3
 
 data_attrs_string:
-  div: content
+  <div>: content
   data-name: "hello world"
 
 data_attrs_int:
-  div: content
+  <div>: content
   data-count: 42
 
 data_attrs_float:
-  div: content
+  <div>: content
   data-price: 3.14
 
 data_attrs_bool_true:
-  div: content
+  <div>: content
   data-active: true
 
 data_attrs_object:
-  div: content
+  <div>: content
   data-config:
     a: 1
     b: 2

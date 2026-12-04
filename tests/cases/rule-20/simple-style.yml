@@ -7,11 +7,11 @@ _test:
     result: "<div style=\"color: red; margin: 0 auto\">text</div>"
 
 string_style:
-  div: text
+  <div>: text
   style: "color: red"
 
 object_style:
-  div: text
+  <div>: text
   style:
     color: red
     margin: "0 auto"

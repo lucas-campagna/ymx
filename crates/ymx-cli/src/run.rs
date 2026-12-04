@@ -5,12 +5,17 @@
 //! [`Diagnostic::render`](ymx_lib::Diagnostic::render) line per stderr entry)
 //! and exit codes are this module's responsibility. The compile-branch emit
 //! shape (task 4) follows the per-`opts.format` split:
-//! * `Json`: serialize the [`Value`] via `serde_json` (pretty iff
-//!   `opts.pretty`); write to the `--output` file if provided, else stdout.
-//!   The file is written only on success (compile already succeeded by the
-//!   time emit runs); a write failure prints a diagnostic-style error to
-//!   stderr and yields [`RunOutcome::Diagnostic`], best-effort removing any
-//!   partially written file.
+//! * `Json`: serialize the [`Value`] via `serde_json` as pretty JSON.
+//! * `Yml`: serialize the [`Value`] via `yaml-rust2`, preserving insertion
+//!   order and scalar types.
+//! * `Pdf`: render the value through the internal HTML renderer and convert it
+//!   to PDF.
+//!
+//! Text and PDF output is dispatched to stdout unless `--output` is provided;
+//! files are written only after successful compilation and serialization or
+//! rendering. A write failure prints an error to stderr and yields
+//! [`RunOutcome::Diagnostic`], best-effort removing any partially written file.
+//!
 //! * `Diagnostics`: on success stdout is empty and the outcome is
 //!   [`RunOutcome::Success`] (the compile-error branch is already handled as
 //!   [`RunOutcome::Diagnostic`] before emit runs).
@@ -44,12 +49,12 @@ use std::time::{Duration, Instant};
 
 use indexmap::IndexMap;
 
-use yaml_rust2::{Yaml, YamlLoader};
+use yaml_rust2::{Yaml, YamlEmitter, YamlLoader};
 
 use ymx_config::{extract_lint_config, extract_options, CliOverrides, LintOverrides};
-use ymx_lib::ymx_core::ir::Args;
+use ymx_lib::ymx_core::ir::{render_f64, Args};
 use ymx_lib::ymx_core::project::{Format, Options, Project};
-use ymx_lib::ymx_core::render::{pretty_print_html, DefaultHtmlRenderer, HtmlRenderer};
+use ymx_lib::ymx_core::render::{DefaultHtmlRenderer, HtmlRenderer};
 use ymx_lib::ymx_core::resolve::{compile, compile_component};
 use ymx_lib::{
     load_project, load_project_with_override, Diagnostic, StdExecutor, StdIpcHost, Value,
@@ -1087,14 +1092,16 @@ fn diff(result: &TestResult) -> String {
 ///   [`RunOutcome::Success`] (PRD: `--format diagnostics` on a successful
 ///   compile leaves stdout empty and exits `0`). `--output` is ignored in
 ///   this mode.
-/// * [`Format::Json`]: serialize `value` with `serde_json` (pretty iff
-///   `opts.pretty`). If `cli.output` is set, the JSON is written to that
-///   file atomically — the string is materialized first, so a serialization
-///   failure aborts before any file is created; a write failure prints a
-///   diagnostic-style error to stderr, best-effort removes any partially
-///   written file, and yields [`RunOutcome::Diagnostic`]. Otherwise the JSON is
-///   written to stdout. `--output` is ignored under `--test` (handled
-///   earlier in [`run`]).
+/// * [`Format::Json`]: serialize `value` with `serde_json` as pretty JSON.
+/// * [`Format::Yml`]: serialize `value` as YAML, preserving object insertion
+///   order and native scalar types.
+///   For either text format, if `cli.output` is set, the serialized output is
+///   written to that file only after serialization succeeds; otherwise it is
+///   written to stdout. A write failure prints an error to stderr, best-effort
+///   removes any partially written file, and yields
+///   [`RunOutcome::Diagnostic`]. `--output` is ignored under `--test`
+///   (handled earlier in [`run`]).
+/// * [`Format::Pdf`]: render the value to HTML internally, then to PDF.
 ///
 /// Returns `(RunOutcome, Option<String>)` where the `String` is stdout
 /// content to emit (for watch-mode clearing), or `None` for file output or
@@ -1102,20 +1109,17 @@ fn diff(result: &TestResult) -> String {
 fn emit(cli: &ParsedCli, opts: &Options, value: &Value) -> (RunOutcome, Option<String>) {
     match opts.format {
         Format::Diagnostics => (RunOutcome::Success, None),
-        // JSON format uses pretty by default (milestone 1.23: "JSON output should
-        // use `--pretty` by default"); the CLI --pretty flag overrides for compact
+        // JSON output remains pretty by default. `--pretty` is accepted but
+        // redundant, so it does not change the default serialization.
         Format::Json => emit_json(cli, true, value),
-        // Compact format uses opts.pretty (false by default, true if --pretty given)
-        Format::Compact => emit_json(cli, opts.pretty, value),
-        // HTML format renders the value tree to HTML via DefaultHtmlRenderer.
-        Format::Html => emit_html(cli, value),
+        Format::Yml => emit_yaml(cli, value),
         // PDF format renders the value tree to HTML then converts to PDF.
         Format::Pdf => emit_pdf(cli, opts, value),
     }
 }
 
-fn write_file(path: &Path, json: &str) -> RunOutcome {
-    if let Err(e) = std::fs::write(path, json) {
+fn write_file(path: &Path, output: &str) -> RunOutcome {
+    if let Err(e) = std::fs::write(path, output) {
         let _ = std::fs::remove_file(path);
         eprintln!(
             "ymx: failed to write output file `{path}`: {e}",
@@ -1144,6 +1148,41 @@ fn serialize(value: &Value, pretty: bool) -> Result<String, String> {
     } else {
         serde_json::to_string(value).map_err(|e| format!("failed to serialize JSON: {e}"))
     }
+}
+
+fn value_to_yaml(value: &Value) -> Yaml {
+    match value {
+        Value::Null => Yaml::Null,
+        Value::Bool(value) => Yaml::Boolean(*value),
+        Value::Int(value) => Yaml::Integer(*value),
+        Value::Float(value) => Yaml::Real(if value.is_nan() {
+            ".nan".to_string()
+        } else if *value == f64::INFINITY {
+            ".inf".to_string()
+        } else if *value == f64::NEG_INFINITY {
+            "-.inf".to_string()
+        } else {
+            render_f64(*value)
+        }),
+        Value::String(value) => Yaml::String(value.clone()),
+        Value::Array(values) => Yaml::Array(values.iter().map(value_to_yaml).collect()),
+        Value::Object(values) => {
+            let mut object = yaml_rust2::yaml::Hash::new();
+            for (key, value) in values {
+                object.insert(Yaml::String(key.clone()), value_to_yaml(value));
+            }
+            Yaml::Hash(object)
+        }
+    }
+}
+
+fn serialize_yaml(value: &Value) -> Result<String, String> {
+    let yaml = value_to_yaml(value);
+    let mut output = String::new();
+    YamlEmitter::new(&mut output)
+        .dump(&yaml)
+        .map_err(|e| format!("failed to serialize YAML: {e}"))?;
+    Ok(output)
 }
 
 fn render_diags(diags: &[Diagnostic]) -> RunOutcome {
@@ -1188,18 +1227,17 @@ fn emit_json(cli: &ParsedCli, pretty: bool, value: &Value) -> (RunOutcome, Optio
     }
 }
 
-/// Render `value` to HTML via [`DefaultHtmlRenderer`] and dispatch to
-/// `--output` or stdout.
-fn emit_html(cli: &ParsedCli, value: &Value) -> (RunOutcome, Option<String>) {
-    let html = DefaultHtmlRenderer.render_html(value);
-    let output = if cli.pretty.unwrap_or(false) {
-        pretty_print_html(&html)
-    } else {
-        html
+fn emit_yaml(cli: &ParsedCli, value: &Value) -> (RunOutcome, Option<String>) {
+    let yaml = match serialize_yaml(value) {
+        Ok(yaml) => yaml,
+        Err(message) => {
+            eprintln!("ymx: {message}");
+            return (RunOutcome::Diagnostic, None);
+        }
     };
     match cli.output.as_deref() {
-        Some(path) => (write_file(path, &output), None),
-        None => (RunOutcome::Success, Some(output)),
+        Some(path) => (write_file(path, &yaml), None),
+        None => (RunOutcome::Success, Some(yaml)),
     }
 }
 

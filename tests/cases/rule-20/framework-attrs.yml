@@ -7,10 +7,10 @@ _test:
     result: "<input v-model=\"name\">"
 
 htmx:
-  div: content
+  <div>: content
   hx-target: "#result"
   hx-get: "/api/data"
 
 vue:
-  from: input
+  from: <input>
   v-model: name

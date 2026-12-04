@@ -18,10 +18,9 @@ use crate::namespace::{Definition, FileScopeStore, NamespaceStore};
 #[derive(Debug, Clone, PartialEq)]
 pub enum Format {
     Json,
-    Compact,
-    Diagnostics,
-    Html,
+    Yml,
     Pdf,
+    Diagnostics,
 }
 
 /// Namespace-promotion mode for `_ymx.plain` / CLI `--plain` /

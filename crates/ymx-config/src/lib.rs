@@ -37,7 +37,7 @@ pub struct CliOverrides {
     pub max_depth: Option<u32>,
     /// `--pretty` override (default `false`).
     pub pretty: Option<bool>,
-    /// `--format <json|diagnostics>` override (default `Format::Json`).
+    /// `--format <json|yml|pdf|diagnostics>` override (default `Format::Json`).
     pub format: Option<Format>,
     /// Plain mode override (set via `_ymx` front matter, not CLI).
     pub plain: Option<PlainMode>,

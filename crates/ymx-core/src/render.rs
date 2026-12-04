@@ -42,7 +42,7 @@ const VOID_ELEMENTS: &[&str] = &[
 ];
 
 /// Case-insensitive set of known HTML attribute names.
-/// These keys will never be treated as tag names in the `from`-key shortcut.
+/// These keys will never be treated as tag names in the literal-tag shortcut.
 const KNOWN_HTML_ATTRS: &[&str] = &[
     // Reserved/meta keys
     "style",
@@ -132,6 +132,13 @@ fn render_value(v: &Value) -> String {
     }
 }
 
+fn literal_tag_name(raw_tag: &str) -> Option<&str> {
+    raw_tag
+        .strip_prefix('<')?
+        .strip_suffix('>')
+        .filter(|name| !name.is_empty())
+}
+
 /// Render a scalar value as HTML-escaped text content.
 fn render_scalar(v: &Value) -> String {
     let text = match v {
@@ -156,20 +163,16 @@ fn render_literal_inner(v: &Value) -> String {
     }
 }
 
-/// Render an object with a `from` key as an HTML element.
+/// Render an object whose `from` key contains an explicit literal tag.
 fn render_tag(map: &IndexMap<String, Value>) -> String {
-    let raw_tag = map
-        .get("from")
-        .and_then(|v| match v {
-            Value::String(s) => Some(s.as_str()),
-            _ => None,
-        })
-        .unwrap_or("div");
-    // Strip angle brackets from literal tag names (e.g. "<div>" → "div")
-    let tag = if raw_tag.starts_with('<') && raw_tag.ends_with('>') && raw_tag.len() > 2 {
-        &raw_tag[1..raw_tag.len() - 1]
-    } else {
-        raw_tag
+    let Some(raw_tag) = map.get("from").and_then(|v| match v {
+        Value::String(s) => Some(s.as_str()),
+        _ => None,
+    }) else {
+        return render_object_text(map);
+    };
+    let Some(tag) = literal_tag_name(raw_tag) else {
+        return render_object_text(map);
     };
 
     let mut attrs = render_attrs(map);
@@ -177,8 +180,6 @@ fn render_tag(map: &IndexMap<String, Value>) -> String {
     // A literal tag (angle brackets in `from`) means children may already
     // contain rendered HTML from inner literal tags. Treat their string
     // content as raw (unescaped) HTML.
-    let is_literal = raw_tag.starts_with('<') && raw_tag.ends_with('>') && raw_tag.len() > 2;
-
     // Determine inner content and any additional attrs from nested children object
     let inner = if let Some(Value::Object(children_obj)) = map.get("children") {
         // If children value is an object with a `children` key AND no `from` key,
@@ -198,14 +199,11 @@ fn render_tag(map: &IndexMap<String, Value>) -> String {
             // Either no `children` key, or has `from` — treat as normal nested tag
             render_value(&Value::Object(children_obj.clone()))
         }
-    } else if is_literal {
+    } else {
         // Literal tag with non-object children: render raw (unescaped)
         map.get("children")
             .map(render_literal_inner)
             .unwrap_or_default()
-    } else {
-        // Children is not an object (scalar, array, etc.)
-        map.get("children").map(render_value).unwrap_or_default()
     };
 
     if inner.is_empty() && is_void_element(tag) {
@@ -317,7 +315,7 @@ fn looks_like_attr(key: &str) -> bool {
     || (k.first() == Some(&b'v') && k.get(1) == Some(&b'-'))
 }
 
-/// Find a single key that is a likely HTML tag name.
+/// Find a single explicit `<name>` key that can be used as an HTML tag shortcut.
 /// Keys that look like framework attributes (@, x-, :, hx-, v-) are excluded.
 /// If the object has a `children` key plus exactly one other non-attribute key,
 /// the other key is treated as the tag name.
@@ -330,20 +328,28 @@ fn find_tag_shortcut(map: &IndexMap<String, Value>) -> Option<(&str, &Value)> {
     // If object has `children` plus exactly one other non-attribute key, that other key is the tag
     if map.contains_key("children") && non_attr.len() == 1 {
         let (key, val) = non_attr[0];
-        return Some((key.as_str(), val));
+        if literal_tag_name(key).is_some() {
+            return Some((key.as_str(), val));
+        }
     }
 
     // If exactly one non-attribute key (existing behavior)
     if non_attr.len() == 1 {
         let (key, val) = non_attr[0];
-        return Some((key.as_str(), val));
+        if literal_tag_name(key).is_some() {
+            return Some((key.as_str(), val));
+        }
     }
 
     // If multiple non-attribute keys, check if one is a tag and others are booleans
     // A key is a potential tag if its value is NOT boolean and NOT array and key doesn't look like an attr
     let tag_candidates: Vec<_> = non_attr
         .iter()
-        .filter(|(k, v)| !matches!(v, Value::Bool(_) | Value::Array(_)) && !looks_like_attr(k))
+        .filter(|(k, v)| {
+            literal_tag_name(k).is_some()
+                && !matches!(v, Value::Bool(_) | Value::Array(_))
+                && !looks_like_attr(k)
+        })
         .collect();
 
     // If exactly one tag candidate AND all other non-attr keys are booleans or attr-like
@@ -647,25 +653,39 @@ mod tests {
     }
 
     #[test]
-    fn tag_renders_with_from_key() {
+    fn tag_renders_with_explicit_literal_from() {
         let mut map = IndexMap::new();
-        map.insert("from".into(), Value::string("p"));
+        map.insert("from".into(), Value::string("<p>"));
         map.insert("children".into(), Value::string("hi"));
         assert_eq!(render_tag(&map), "<p>hi</p>");
     }
 
     #[test]
-    fn tag_defaults_to_div() {
+    fn bare_from_value_is_not_rendered_as_a_literal_tag() {
         let mut map = IndexMap::new();
         map.insert("from".into(), Value::string("div"));
         map.insert("children".into(), Value::string("content"));
-        assert_eq!(render_value(&Value::Object(map)), "<div>content</div>");
+        assert_eq!(
+            render_value(&Value::Object(map)),
+            "from=\"div\" children=\"content\""
+        );
+    }
+
+    #[test]
+    fn unresolved_bare_from_is_not_rendered_as_a_literal_tag() {
+        let mut map = IndexMap::new();
+        map.insert("from".into(), Value::string("missing_component"));
+        map.insert("children".into(), Value::string("content"));
+        assert_eq!(
+            render_value(&Value::Object(map)),
+            "from=\"missing_component\" children=\"content\""
+        );
     }
 
     #[test]
     fn tag_renders_attributes() {
         let mut map = IndexMap::new();
-        map.insert("from".into(), Value::string("input"));
+        map.insert("from".into(), Value::string("<input>"));
         map.insert("type".into(), Value::string("text"));
         map.insert("disabled".into(), Value::Bool(true));
         let result = render_tag(&map);
@@ -770,11 +790,11 @@ mod tests {
     #[test]
     fn nested_inner_first_rendering() {
         let mut inner = IndexMap::new();
-        inner.insert("from".into(), Value::string("span"));
+        inner.insert("from".into(), Value::string("<span>"));
         inner.insert("children".into(), Value::string("inner"));
 
         let mut outer = IndexMap::new();
-        outer.insert("from".into(), Value::string("div"));
+        outer.insert("from".into(), Value::string("<div>"));
         outer.insert("children".into(), Value::Object(inner));
 
         assert_eq!(
@@ -791,10 +811,10 @@ mod tests {
     }
 
     #[test]
-    fn from_key_shortcut_single_scalar_renders_as_tag() {
-        // `button: click-me` → `<button>click-me</button>`
+    fn literal_key_shortcut_single_scalar_renders_as_tag() {
+        // `<button>: click-me` → `<button>click-me</button>`
         let mut map = IndexMap::new();
-        map.insert("button".into(), Value::string("click-me"));
+        map.insert("<button>".into(), Value::string("click-me"));
         assert_eq!(
             render_value(&Value::Object(map)),
             "<button>click-me</button>"
@@ -802,15 +822,32 @@ mod tests {
     }
 
     #[test]
-    fn from_key_shortcut_with_class_attribute() {
-        // `button: click-me` with `class: "btn"` → `<button class="btn">click-me</button>`
+    fn literal_key_shortcut_with_class_attribute() {
+        // `<button>: click-me` with `class: "btn"` → `<button class="btn">click-me</button>`
         let mut map = IndexMap::new();
-        map.insert("button".into(), Value::string("click-me"));
+        map.insert("<button>".into(), Value::string("click-me"));
         map.insert("class".into(), Value::string("btn"));
         assert_eq!(
             render_value(&Value::Object(map)),
             "<button class=\"btn\">click-me</button>"
         );
+    }
+
+    #[test]
+    fn bare_tag_like_keys_do_not_trigger_tag_rendering() {
+        for key in ["div", "button", "my_button"] {
+            let mut map = IndexMap::new();
+            map.insert(key.into(), Value::string("content"));
+            assert_eq!(render_value(&Value::Object(map)), "content");
+        }
+    }
+
+    #[test]
+    fn bare_button_key_with_class_does_not_trigger_tag_rendering() {
+        let mut map = IndexMap::new();
+        map.insert("button".into(), Value::string("click-me"));
+        map.insert("class".into(), Value::string("btn"));
+        assert_eq!(render_value(&Value::Object(map)), "class=\"btn\"click-me");
     }
 
     #[test]
@@ -847,7 +884,7 @@ mod tests {
     #[test]
     fn from_key_shortcut_with_style_object() {
         let mut map = IndexMap::new();
-        map.insert("div".into(), Value::string("content"));
+        map.insert("<div>".into(), Value::string("content"));
         let mut style = IndexMap::new();
         style.insert("color".into(), Value::string("red"));
         map.insert("style".into(), Value::Object(style));
@@ -859,13 +896,13 @@ mod tests {
     fn find_tag_shortcut_accepts_array_value() {
         let mut map = IndexMap::new();
         map.insert(
-            "body".into(),
+            "<body>".into(),
             Value::array(vec![Value::string("a"), Value::string("b")]),
         );
         let result = find_tag_shortcut(&map);
         assert!(result.is_some());
         let (tag, val) = result.unwrap();
-        assert_eq!(tag, "body");
+        assert_eq!(tag, "<body>");
         assert!(matches!(val, Value::Array(_)));
     }
 
@@ -877,13 +914,22 @@ mod tests {
     }
 
     #[test]
-    fn find_tag_shortcut_accepts_valid_tag() {
+    fn find_tag_shortcut_accepts_explicit_literal_tag() {
         let mut map = IndexMap::new();
-        map.insert("my_button".into(), Value::string("click"));
+        map.insert("<my_button>".into(), Value::string("click"));
         let result = find_tag_shortcut(&map);
         assert!(result.is_some());
         let (tag, val) = result.unwrap();
-        assert_eq!(tag, "my_button");
+        assert_eq!(tag, "<my_button>");
         assert_eq!(val, &Value::string("click"));
+    }
+
+    #[test]
+    fn find_tag_shortcut_rejects_bare_tag_like_keys() {
+        for key in ["div", "button", "my_button"] {
+            let mut map = IndexMap::new();
+            map.insert(key.into(), Value::string("click"));
+            assert!(find_tag_shortcut(&map).is_none(), "{key}");
+        }
     }
 }

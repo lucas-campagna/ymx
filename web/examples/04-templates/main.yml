@@ -1,7 +1,7 @@
 # Rule 5: A leading $ makes a template for the matching component.
 # Calling box with name="Rocky" first resolves box, then applies $box.
 $box:
-  from: div
+  from: <div>
   children: Hello, $name!
 box:
   name: Sir. $name

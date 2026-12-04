@@ -1,11 +1,7 @@
 ## Scope
 
-YMX is being built in versions. The rules in this document describe the language and are stable across versions; the *output targets* arrive incrementally.
+YMX is being built in versions. The rules in this document describe the language and are stable across versions; implementation milestones are tracked separately.
 
-**v1 (current)**: the resolver for rules 1–20 (rules 21–22 planned), emits JSON; the HTML (rule 20) and PDF renderers ship feature-gated. CLI and library only.
-
-**v2**: HTML renderer + CLI flag to pick the target.
-
-**v3**: PDF renderer (backend choice deferred until needed).
+**Current product surface**: resolver rules 1–22, CLI and Rust library. Compile-mode CLI output formats are JSON (default), YAML (`yml`), PDF, and diagnostics. The HTML renderer supports PDF generation but is not a selectable CLI output format; `html` and `compact` are not accepted by `--format`. Lint mode accepts JSON and diagnostics only.
 
 **Future**: WEB service; swappable math/engine backends (Lua, Python, JavaScript); user-defined builtins via a plugin system.

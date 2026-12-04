@@ -12,7 +12,7 @@ _ymx() {
                  --help -h"
 
     # Format options
-    local formats="json compact diagnostics"
+    local formats="json yml pdf diagnostics"
 
     # Current word is a flag that expects a value
     if [[ "$prev" == "--entry" || "$prev" == "--from-keyword" ||
