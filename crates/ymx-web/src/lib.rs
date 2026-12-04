@@ -14,7 +14,7 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::prelude::*;
 use web_sys::console;
 
-use ymx_core::diag::{Diagnostic, E001, E002, E004, E005, E007, E009, E010, E015, FileId};
+use ymx_core::diag::{Diagnostic, FileId, E001};
 use ymx_core::exec::{CommandExecutor, ExecError, ExecOutput};
 use ymx_core::ir::{Args, Value};
 use ymx_core::namespace::{Definition, extract_document, DefClass};
@@ -431,7 +431,7 @@ impl Ymx {
                                 }
                             }
                         }
-                        RawUse::IpcDeclarations(_) => {
+                        RawUse::IpcDeclarations => {
                             // IPC declarations don't import files
                         }
                     }
@@ -487,7 +487,7 @@ impl Ymx {
                 Args::None
             };
 
-            match compile_component(&*project.read().unwrap(), &name, &args, &options) {
+            match compile_component(&project.read().unwrap(), &name, &args, &options) {
                 Ok(value) => {
                     *last_result.lock().unwrap() = Some(value.clone());
 
@@ -655,13 +655,9 @@ impl Ymx {
                 values.push(v);
             }
         }
-        if let Some(last) = values.last() {
-            if matches!(last, Value::Object(_)) {
-                if let Value::Object(map) = values.pop().unwrap() {
-                    for (k, v) in map {
-                        kwargs.push((k, v));
-                    }
-                }
+        if let Some(Value::Object(map)) = values.pop_if(|last| matches!(last, Value::Object(_))) {
+            for (k, v) in map {
+                kwargs.push((k, v));
             }
         }
         (values, kwargs)
@@ -767,7 +763,7 @@ enum RawUse {
     WildcardAll,
     WildcardFile(String),
     NamedImports(Vec<(String, String, String)>), // (alias, file_stem, component)
-    IpcDeclarations(Vec<(String, Value)>),
+    IpcDeclarations,
 }
 
 /// Parse a raw _use value into a RawUse enum.
@@ -781,11 +777,7 @@ fn parse_raw_use(value: &Value) -> Option<RawUse> {
                 matches!(v, Value::Object(obj) if obj.contains_key("cmd") || obj.contains_key("transport"))
             });
             if has_ipc {
-                let mut decls = Vec::new();
-                for (alias, spec) in map {
-                    decls.push((alias.clone(), spec.clone()));
-                }
-                Some(RawUse::IpcDeclarations(decls))
+                Some(RawUse::IpcDeclarations)
             } else {
                 let mut imports = Vec::new();
                 for (alias, target) in map {

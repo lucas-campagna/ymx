@@ -604,7 +604,7 @@ pub fn parse(args: &[String]) -> Result<ParseOutcome, ParseError> {
     // - If 1 positional (not "-"), use as file path
     // - 2+ positionals = error
 
-    let stdin_from_dash = positionals.len() == 1 && positionals[0] == PathBuf::from("-");
+    let stdin_from_dash = positionals.len() == 1 && positionals[0] == *"-";
 
     #[cfg(feature = "watch")]
     let stdin_is_script = if stdin_from_dash

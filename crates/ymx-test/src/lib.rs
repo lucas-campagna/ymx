@@ -1003,8 +1003,10 @@ mod tests {
                 0,
                 "main:\n  result:\n    from: \"<p>\"\n    children: hi\n",
             );
-            let mut opts = Options::default();
-            opts.format = format;
+            let opts = Options {
+                format,
+                ..Options::default()
+            };
 
             let results = run_tests(&p, &opts, None);
             assert_eq!(results.len(), 1);
