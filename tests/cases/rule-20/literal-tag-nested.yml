@@ -8,6 +8,4 @@ nested_literal:
       children: emphasized
 
 _test:
-  nested_literal:
-    format: html
-    result: "<div><span><em>emphasized</em></span></div>"
+  nested_literal: "<div><span><em>emphasized</em></span></div>"

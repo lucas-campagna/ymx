@@ -1,10 +1,6 @@
 _test:
-  htmx:
-    format: html
-    result: "<div hx-target=\"#result\" hx-get=\"/api/data\">content</div>"
-  vue:
-    format: html
-    result: "<input v-model=\"name\">"
+  htmx: "<div hx-target=\"#result\" hx-get=\"/api/data\">content</div>"
+  vue: "<input v-model=\"name\">"
 
 htmx:
   <div>: content

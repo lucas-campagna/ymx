@@ -23,7 +23,8 @@ Stdin modes (implicit, no flag needed):
 Options:
   -e, --entry <comp>       Entry component within the file (default: main)
   -m, --max-depth <n>      Recursion limit (default: 256)
-  -f, --format <fmt>       Output format: json, yml, pdf, diagnostics (default: json)
+  -f, --format <fmt>       Output format: json, yml, pdf, diagnostics
+                           (default: HTML for explicit tags, otherwise JSON)
       --pretty             Request pretty JSON (already the default for JSON; no effect otherwise)
   -o, --output <file>      Write to file instead of stdout
   -t, --test               Run inline `_test` blocks instead of compiling

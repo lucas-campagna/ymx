@@ -1,22 +1,10 @@
 _test:
-  data_attrs:
-    format: html
-    result: "<div data-id=\"123\" data-values=\"[1,2,3]\">content</div>"
-  data_attrs_string:
-    format: html
-    result: "<div data-name=\"hello world\">content</div>"
-  data_attrs_int:
-    format: html
-    result: "<div data-count=\"42\">content</div>"
-  data_attrs_float:
-    format: html
-    result: "<div data-price=\"3.14\">content</div>"
-  data_attrs_bool_true:
-    format: html
-    result: "<div data-active>content</div>"
-  data_attrs_object:
-    format: html
-    result: "<div data-config=\"{'a':1,'b':2}\">content</div>"
+  data_attrs: "<div data-id=\"123\" data-values=\"[1,2,3]\">content</div>"
+  data_attrs_string: "<div data-name=\"hello world\">content</div>"
+  data_attrs_int: "<div data-count=\"42\">content</div>"
+  data_attrs_float: "<div data-price=\"3.14\">content</div>"
+  data_attrs_bool_true: "<div data-active>content</div>"
+  data_attrs_object: "<div data-config=\"{'a':1,'b':2}\">content</div>"
 
 data_attrs:
   <div>: content

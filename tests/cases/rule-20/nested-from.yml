@@ -1,7 +1,5 @@
 _test:
-  nested:
-    format: html
-    result: "<div><span>inner text</span></div>"
+  nested: "<div><span>inner text</span></div>"
 
 nested:
   <div>:

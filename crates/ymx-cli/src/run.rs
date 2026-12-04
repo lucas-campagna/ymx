@@ -5,6 +5,8 @@
 //! [`Diagnostic::render`](ymx_lib::Diagnostic::render) line per stderr entry)
 //! and exit codes are this module's responsibility. The compile-branch emit
 //! shape (task 4) follows the per-`opts.format` split:
+//! * `Auto`: render HTML when the resolved value contains an explicit literal
+//!   tag; otherwise serialize it as pretty JSON.
 //! * `Json`: serialize the [`Value`] via `serde_json` as pretty JSON.
 //! * `Yml`: serialize the [`Value`] via `yaml-rust2`, preserving insertion
 //!   order and scalar types.
@@ -54,7 +56,7 @@ use yaml_rust2::{Yaml, YamlEmitter, YamlLoader};
 use ymx_config::{extract_lint_config, extract_options, CliOverrides, LintOverrides};
 use ymx_lib::ymx_core::ir::{render_f64, Args};
 use ymx_lib::ymx_core::project::{Format, Options, Project};
-use ymx_lib::ymx_core::render::{DefaultHtmlRenderer, HtmlRenderer};
+use ymx_lib::ymx_core::render::{render_html_if_explicit, DefaultHtmlRenderer, HtmlRenderer};
 use ymx_lib::ymx_core::resolve::{compile, compile_component};
 use ymx_lib::{
     load_project, load_project_with_override, Diagnostic, StdExecutor, StdIpcHost, Value,
@@ -1074,7 +1076,6 @@ fn diff(result: &TestResult) -> String {
     let expected = match &result.test.expected {
         Expected::Value(v) => serde_json::to_string(v).unwrap_or_else(|_| format!("{v:?}")),
         Expected::Error { code } => format!("error {code}"),
-        Expected::Html(html) => format!("HTML:{nl}{html}", nl = '\n'),
     };
     let actual = match &result.actual {
         Ok(v) => serde_json::to_string(v).unwrap_or_else(|_| format!("{v:?}")),
@@ -1088,6 +1089,8 @@ fn diff(result: &TestResult) -> String {
 
 /// Success-branch emit (task 4). Per `opts.format`:
 ///
+/// * [`Format::Auto`]: render HTML when the resolved value contains an
+///   explicit literal tag; otherwise emit pretty JSON.
 /// * [`Format::Diagnostics`]: emit nothing to stdout; the outcome is
 ///   [`RunOutcome::Success`] (PRD: `--format diagnostics` on a successful
 ///   compile leaves stdout empty and exits `0`). `--output` is ignored in
@@ -1108,6 +1111,10 @@ fn diff(result: &TestResult) -> String {
 /// diagnostics format.
 fn emit(cli: &ParsedCli, opts: &Options, value: &Value) -> (RunOutcome, Option<String>) {
     match opts.format {
+        Format::Auto => match render_html_if_explicit(value) {
+            Some(html) => emit_html(cli, html),
+            None => emit_json(cli, true, value),
+        },
         Format::Diagnostics => (RunOutcome::Success, None),
         // JSON output remains pretty by default. `--pretty` is accepted but
         // redundant, so it does not change the default serialization.
@@ -1238,6 +1245,13 @@ fn emit_yaml(cli: &ParsedCli, value: &Value) -> (RunOutcome, Option<String>) {
     match cli.output.as_deref() {
         Some(path) => (write_file(path, &yaml), None),
         None => (RunOutcome::Success, Some(yaml)),
+    }
+}
+
+fn emit_html(cli: &ParsedCli, html: String) -> (RunOutcome, Option<String>) {
+    match cli.output.as_deref() {
+        Some(path) => (write_file(path, &html), None),
+        None => (RunOutcome::Success, Some(html)),
     }
 }
 

@@ -7,6 +7,4 @@ outer:
     children: Nested content here
 
 _test:
-  outer:
-    format: html
-    result: "<div class=\"container\"><div class=\"inner\">Nested content here</div></div>"
+  outer: "<div class=\"container\"><div class=\"inner\">Nested content here</div></div>"

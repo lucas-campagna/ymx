@@ -9,8 +9,5 @@ component_call:
   from: main
 
 _test:
-  tag_over_component:
-    format: html
-    result: "<main>from tag</main>"
-  component_call:
-    result: "from component"
+  tag_over_component: "<main>from tag</main>"
+  component_call: "from component"

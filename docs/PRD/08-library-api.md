@@ -24,7 +24,9 @@ pub struct Diagnostic {
     pub message: String,
 }
 
-pub enum Format { Json, Yml, Pdf, Diagnostics }
+/// `Auto` delegates implicit output selection to core; it is not an accepted
+/// CLI or `_ymx.format` value.
+pub enum Format { Auto, Json, Yml, Pdf, Diagnostics }
 
 /// Namespace-promotion mode for `_ymx.plain` / `--plain` / `--plain-template`.
 pub enum PlainMode { False, All, TemplatesOnly }
@@ -34,8 +36,8 @@ pub struct Options {            // consumed by `compile`
     pub from_keyword: String,   // default "from"
 
     pub max_depth: u32,         // default 256
-    pub pretty: bool,           // default false
-    pub format: Format,         // default Json
+    pub pretty: bool,           // default false; CLI JSON output is pretty by default
+    pub format: Format,         // default Auto; not a selectable CLI/_ymx value
     pub plain: PlainMode,       // default False
     pub allowed_backends: Option<Vec<String>>,  // None = all backends allowed
     pub executor: Option<Arc<dyn CommandExecutor>>,  // None = shell execution disabled (E016)
@@ -197,11 +199,13 @@ pub struct CliOverrides {
 /// Applies precedence CLI > entry-file `_ymx` > engine default and returns the
 /// effective `Options`. The entry file is the document located by the entry
 /// path (CLI `--entry` if set, else `main.main`); the file stem is the
-/// penultimate path segment and the component is the last segment.
+/// penultimate path segment and the component is the last segment. Automatic
+/// rendering for an omitted format is handled by ymx-core; the CLI emits the
+/// core-selected result.
 pub fn extract_options(project: &Project, cli: &CliOverrides) -> Result<Options, Vec<Diagnostic>>;
 ```
 
-The compile-mode CLI accepts `json`, `yml`, `pdf`, and `diagnostics` as `--format` values. This does not broaden `_ymx.format`: entry-file front matter continues to accept only `json` and `diagnostics` (see [Project metadata](06-project-metadata.md#_ymx--front-matter)). `ymx lint` likewise accepts only `json` and `diagnostics`.
+The compile-mode CLI accepts only `json`, `yml`, `pdf`, and `diagnostics` as `--format` values; `html` and `compact` are rejected. This does not broaden `_ymx.format`: entry-file front matter continues to accept only `json` and `diagnostics` (see [Project metadata](06-project-metadata.md#_ymx--front-matter)). If neither CLI `-f` nor entry-file `_ymx.format` explicitly selects a format, `ymx-core` automatic rendering recognizes literal-tag syntax (`<tag>` key or `from: <tag>` value) and renders HTML; otherwise it selects pretty JSON. The CLI emits the core-selected result. An explicit front-matter format suppresses automatic rendering, while an explicit CLI format takes precedence over front matter; `-f json` and `-f yml` force structured output. Automatic rendering does not add an accepted `--format` or `_ymx.format` value. `ymx lint` likewise accepts only `json` and `diagnostics`.
 
 ### `ymx-test` — inline tests
 
@@ -252,6 +256,6 @@ pub struct ParsedCli {
 
 ### Serialization & errors
 
-- `compile` and `compile_component` return the resolved `Value` IR regardless of `Options.format`; formatting is performed by the caller or CLI. The CLI emits JSON for `Format::Json`, YAML for `Format::Yml`, and PDF for `Format::Pdf` (the value is rendered through the HTML renderer before PDF conversion). `Format::Diagnostics` emits no compiled value on success. The CLI's `html` and `compact` format names are not accepted; `--pretty` remains a separate JSON formatting option. JSON serialization preserves object-key insertion order (`serde_json` + `preserve_order`).
+- `compile` and `compile_component` return the resolved `Value` IR regardless of `Options.format`. The core output/rendering stage handles `Format::Auto`: it recognizes literal-tag syntax and renders HTML for tagged values, otherwise it selects pretty JSON. The CLI emits this core-selected result and does not detect tags itself. For explicit formats, output is JSON for `Format::Json`, YAML for `Format::Yml`, and PDF for `Format::Pdf` (the value is rendered through the HTML renderer before PDF conversion); `Format::Diagnostics` emits no compiled value on success. The CLI's `html` and `compact` format names are not accepted; JSON is pretty by default and `--pretty` is redundant. JSON serialization preserves object-key insertion order (`serde_json` + `preserve_order`).
 - The CLI's `--output` writes the selected output format, with PDF written as binary. The direct library API returns `Value`; it does not write output files or render PDF.
 - `Err(Vec<Diagnostic>)` from `load_project`/`compile`/`extract_options`/`parse_tests` carries all errors collected during namespace resolution, front-matter validation, or compilation; the CLI renders them per the *Diagnostics* format.

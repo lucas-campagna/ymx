@@ -8,9 +8,9 @@ greeting:
 # Template wraps output in a div
 $greeting:
   from: <div>
-  content: "$salutation, $name!"
+  children: "$salutation, $name!"
 
 _test:
   - greeting:
       args: {who: "World"}
-      result: {from: <div>, content: "Hello, World!"}
+      result: "<div>Hello, World!</div>"

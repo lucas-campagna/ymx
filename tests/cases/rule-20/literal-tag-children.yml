@@ -13,13 +13,12 @@ nested_child:
     from: <span>
     children: inner
 
+nested_child_shortcut:
+  <div>:
+    <span>: inner
+
 _test:
-  scalar_child:
-    format: html
-    result: "<p>text</p>"
-  number_child:
-    format: html
-    result: "<p>42</p>"
-  nested_child:
-    format: html
-    result: "<div><span>inner</span></div>"
+  scalar_child: "<p>text</p>"
+  number_child: "<p>42</p>"
+  nested_child: "<div><span>inner</span></div>"
+  nested_child_shortcut: "<div><span>inner</span></div>"

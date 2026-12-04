@@ -5,6 +5,4 @@ styled:
   children: Styled content
 
 _test:
-  styled:
-    format: html
-    result: "<div class=\"btn primary large\" style=\"color: blue; font-size: 14px; margin: 10px\">Styled content</div>"
+  styled: "<div class=\"btn primary large\" style=\"color: blue; font-size: 14px; margin: 10px\">Styled content</div>"

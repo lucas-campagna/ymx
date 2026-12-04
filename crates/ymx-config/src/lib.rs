@@ -37,7 +37,7 @@ pub struct CliOverrides {
     pub max_depth: Option<u32>,
     /// `--pretty` override (default `false`).
     pub pretty: Option<bool>,
-    /// `--format <json|yml|pdf|diagnostics>` override (default `Format::Json`).
+    /// `--format <json|yml|pdf|diagnostics>` override (default `Format::Auto`).
     pub format: Option<Format>,
     /// Plain mode override (set via `_ymx` front matter, not CLI).
     pub plain: Option<PlainMode>,
@@ -289,7 +289,7 @@ pub fn extract_options(project: &Project, cli: &CliOverrides) -> Result<Options,
     opts.from_keyword = from_keyword.unwrap_or_else(|| "from".to_string());
     opts.max_depth = cli.max_depth.or(max_depth).unwrap_or(256);
     opts.pretty = cli.pretty.or(pretty).unwrap_or(false);
-    opts.format = cli.format.clone().or(format).unwrap_or(Format::Json);
+    opts.format = cli.format.clone().or(format).unwrap_or(Format::Auto);
     let effective_plain = cli.plain.clone().or(plain).unwrap_or(PlainMode::False);
     opts.plain = effective_plain.clone();
     opts.allowed_backends = cli.allowed_backends.clone().or(allowed_backends);
@@ -431,6 +431,7 @@ mod tests {
     fn empty_ymx_and_empty_overrides_equal_default() {
         let p = with_ymx(project(), 0, "{}\n");
         let opts = extract_options(&p, &CliOverrides::default_for_tests()).expect("empty _ymx");
+        assert_eq!(opts.format, Format::Auto);
         assert_eq!(opts, Options::default());
     }
 
@@ -438,6 +439,7 @@ mod tests {
     fn no_ymx_and_empty_overrides_equal_default() {
         let p = project();
         let opts = extract_options(&p, &CliOverrides::default_for_tests()).expect("no _ymx");
+        assert_eq!(opts.format, Format::Auto);
         assert_eq!(opts, Options::default());
     }
 
@@ -484,6 +486,39 @@ mod tests {
             "no CLI override -> entry-file \"true\""
         );
         assert_eq!(opts.entry, "main.main");
+    }
+
+    #[test]
+    fn format_uses_cli_entry_and_auto_precedence() {
+        let p = with_ymx(project(), 0, "format: json\n");
+        let cli = CliOverrides {
+            format: Some(Format::Diagnostics),
+            ..CliOverrides::default_for_tests()
+        };
+        let opts = extract_options(&p, &cli).expect("valid");
+        assert_eq!(
+            opts.format,
+            Format::Diagnostics,
+            "CLI beats entry-file json"
+        );
+
+        let cli = CliOverrides {
+            format: Some(Format::Json),
+            ..CliOverrides::default_for_tests()
+        };
+        let opts = extract_options(&project(), &cli).expect("CLI format over Auto");
+        assert_eq!(opts.format, Format::Json);
+
+        let opts = extract_options(&project(), &CliOverrides::default_for_tests())
+            .expect("no format configured");
+        assert_eq!(opts.format, Format::Auto);
+    }
+
+    #[test]
+    fn entry_file_json_format_overrides_auto() {
+        let p = with_ymx(project(), 0, "format: json\n");
+        let opts = extract_options(&p, &CliOverrides::default_for_tests()).expect("valid");
+        assert_eq!(opts.format, Format::Json);
     }
 
     #[test]
@@ -578,7 +613,14 @@ mod tests {
 
     #[test]
     fn format_rejects_unknown_values() {
-        for src in ["format: xml\n", "format: JSON\n", "format: true\n"] {
+        for src in [
+            "format: xml\n",
+            "format: JSON\n",
+            "format: auto\n",
+            "format: yml\n",
+            "format: pdf\n",
+            "format: true\n",
+        ] {
             let p = with_ymx(project(), 0, src);
             let diags = extract_options(&p, &CliOverrides::default_for_tests()).unwrap_err();
             assert_eq!(diags.len(), 1, "{src}");

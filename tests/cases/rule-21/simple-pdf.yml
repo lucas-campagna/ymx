@@ -1,8 +1,10 @@
 main:
   from: <div>
   children: Hello PDF World
+  prop1: value of prop1
+  position:
+    x: 1
+    y: 2
 
 _test:
-  main:
-    format: html
-    result: <div>Hello PDF World</div>
+  main: <div prop1="value of prop1" position="{'x':1,'y':2}">Hello PDF World</div>

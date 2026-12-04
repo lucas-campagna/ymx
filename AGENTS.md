@@ -36,7 +36,7 @@ Workspace at `crates/*`; see `docs/PRD/04-architecture.md`.
 
 - **`ymx-core`** — pure compiler: spanned YAML parser, IR, resolver (rules 1–22), math engine, interpolation, builtins, HTML renderer, diagnostics, and IPC/executor traits and types. **No I/O**: no filesystem, network, process spawning, or environment access. Shell and IPC work is injected via `CommandExecutor` / `IpcHost`.
 - **`ymx-config`** — `_ymx` front matter → `Options`. Owns CLI > entry-file > default precedence, entry resolution, plain-mode promotion checks, and option-stage diagnostics. I/O-free.
-- **`ymx-test`** — `_test` meta-key logic: `parse_tests`, `run_tests`, `TestResult`, and `Expected::{Value, Error, Html}`. I/O-free.
+- **`ymx-test`** — `_test` meta-key logic: `parse_tests`, `run_tests`, `TestResult`, and `Expected::{Value, Error}`. I/O-free.
 - **`ymx-lib`** — thin façade: re-exports `ymx-core`'s public surface and owns `load_project` (filesystem walking, `_use` graph resolution, namespace merge, file-scope handling, raw meta collection). It also supplies concrete I/O implementations such as `StdExecutor` and `StdIpcHost`. No `_ymx`/`_test` interpretation lives here.
 - **`ymx-cli`** — binary: arg parsing (stdin modes, `-c`, `--test`, `--errors`, exec/IPC flags), orchestration (`load_project` → `extract_options` → `compile`/`run_tests` → emit), and optional PDF/watch/HTTP features.
 - **`ymx-web`** — WASM/TypeScript library crate (`wasm-bindgen`, `Ymx` class, JS math executor). Milestone 2.1 is still listed as planned in `docs/impl/README.md`.
@@ -79,7 +79,7 @@ Workspace at `crates/*`; see `docs/PRD/04-architecture.md`.
 
 Tests are first-class. Most scenarios live in `tests/cases/rule-NN/<scenario>.yml` as real YMX projects (one file = one project root); multi-file, `_use`, and IPC cases use subdirectories under `tests/cases/` (e.g. `rule-21/`, `use/transitive/`). Assertions are written in `_test` blocks — no hand-written expected-output files. A scenario must define ≥1 `_test` entry.
 
-Harness: `load_project` → `extract_options(default_for_tests)` → `parse_tests` + `run_tests` → assert every result `passed`. `_test` supports `Expected::Value`, `Expected::Error` (post-load codes), `Expected::Html`, and `_build_error` (load/option-time codes). Only the malformed-`_test` part of `E010` and YAML parse failures in the host document are untestable via `_test`; use crate unit tests for those. Details: `docs/PRD/10-testing.md`.
+Harness: `load_project` → `extract_options(default_for_tests)` → `parse_tests` + `run_tests` → assert every result `passed`. `_test` supports `Expected::Value`, `Expected::Error` (post-load codes), and `_build_error` (load/option-time codes). Explicit literal tags auto-render to HTML in Auto mode and are asserted as ordinary `Expected::Value` strings. Only the malformed-`_test` part of `E010` and YAML parse failures in the host document are untestable via `_test`; use crate unit tests for those. Details: `docs/PRD/10-testing.md`.
 
 ## Code style
 

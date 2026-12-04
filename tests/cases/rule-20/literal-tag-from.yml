@@ -4,6 +4,4 @@ literal_main:
   children: Hello
 
 _test:
-  literal_main:
-    format: html
-    result: "<main>Hello</main>"
+  literal_main: "<main>Hello</main>"

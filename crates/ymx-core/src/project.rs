@@ -15,8 +15,12 @@ use crate::ir::Value;
 use crate::namespace::{Definition, FileScopeStore, NamespaceStore};
 
 /// Output format selection for a compiled entry.
+///
+/// `Auto` represents the CLI behavior when no output format is selected. It
+/// is not selectable through the CLI or `_ymx.format`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Format {
+    Auto,
     Json,
     Yml,
     Pdf,
@@ -47,7 +51,7 @@ pub enum PlainMode {
 /// Field defaults (PRD / AGENTS invariants): `entry = "main.main"` (a
 /// file-path entry address, not a bare name), `from_keyword = "from"`,
 /// `default_keyword = "default"`, `max_depth = 256`, `pretty = false`,
-/// `format = Format::Json`, `plain = PlainMode::False`,
+/// `format = Format::Auto`, `plain = PlainMode::False`,
 /// `allowed_backends = None`, `executor = None`. Effective value
 /// precedence is CLI flag > entry-file `_ymx` > engine default.
 ///
@@ -103,7 +107,7 @@ impl Default for Options {
             default_keyword: "default".to_string(),
             max_depth: 256,
             pretty: false,
-            format: Format::Json,
+            format: Format::Auto,
             plain: PlainMode::False,
             allowed_backends: None,
             pdf_backend: "docker".to_string(),
@@ -372,7 +376,7 @@ mod tests {
         assert_eq!(o.default_keyword, "default");
         assert_eq!(o.max_depth, 256);
         assert!(!o.pretty);
-        assert_eq!(o.format, Format::Json);
+        assert_eq!(o.format, Format::Auto);
         assert_eq!(o.plain, PlainMode::False);
         assert_eq!(o.pdf_backend, "docker");
     }

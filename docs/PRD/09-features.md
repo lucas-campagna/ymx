@@ -2,8 +2,8 @@
 
 **Current**
 
-- Compile a directory of YAML files through resolver rules 1–22 and emit JSON (default), YAML (`yml`), PDF, or diagnostics from the CLI.
-- Use the HTML renderer (rule 20) as part of PDF generation; HTML is not a direct CLI output format.
+- Compile a directory of YAML files through resolver rules 1–22 and emit JSON, YAML (`yml`), PDF, or diagnostics from the CLI. If neither CLI `-f` nor entry-file `_ymx.format` explicitly selects a format, `ymx-core` automatic rendering recognizes explicit literal-tag syntax and renders HTML, otherwise it selects pretty JSON; the CLI emits the core-selected result.
+- Use the core HTML renderer (rule 20) for automatic literal-tag output and PDF generation; HTML is not a selectable CLI format (`-f html` and `-f compact` are rejected).
 - Configurable compile flags (see CLI).
 - Compile multi-file, directory-scoped projects; file-path entry addressing (`main.main`, `a.b.c`) and namespace promotion via `_ymx.plain` / `--plain` / `--plain-template`.
 - Structured diagnostics reporting file path, line, column, and component name where an issue occurred, plus an error code.

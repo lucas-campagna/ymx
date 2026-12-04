@@ -223,7 +223,7 @@ fn format_accepts_json_pdf_diagnostics_and_rejects_removed_formats() {
         }
     }
 
-    for fmt in ["compact", "html", "yaml"] {
+    for fmt in ["auto", "compact", "html", "yaml"] {
         let out = ymx(&["-f", fmt, &path]);
         assert_eq!(
             out.0.status.code(),
@@ -237,6 +237,90 @@ fn format_accepts_json_pdf_diagnostics_and_rejects_removed_formats() {
             "stderr should name the rejected and accepted formats: {err}"
         );
     }
+}
+
+#[test]
+fn auto_format_renders_explicit_literal_html_tags() {
+    let dir = TempDir::new();
+    dir.write("main.yml", "main:\n  <a>: 1\n");
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+
+    let out = ymx(&[&path]);
+    assert!(out.0.status.success(), "stderr: {}", stderr(&out.0));
+    assert_eq!(stdout(&out.0), "<a>1</a>");
+    assert_eq!(stderr(&out.0), "");
+}
+
+#[test]
+fn auto_format_keeps_ordinary_values_as_pretty_json() {
+    let dir = TempDir::new();
+    dir.write("main.yml", "main:\n  a: 1\n");
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+
+    let out = ymx(&[&path]);
+    assert!(out.0.status.success(), "stderr: {}", stderr(&out.0));
+    let json: serde_json::Value =
+        serde_json::from_slice(&out.0.stdout).expect("default output should be JSON");
+    assert_eq!(json, serde_json::json!({"a": 1}));
+    assert!(
+        stdout(&out.0).contains('\n'),
+        "JSON remains pretty by default"
+    );
+}
+
+#[test]
+fn auto_format_detects_tags_recursively_but_not_tag_like_strings() {
+    let dir = TempDir::new();
+    dir.write("main.yml", "main:\n  items:\n    - text\n    - <a>: 1\n");
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+
+    let nested_tag = ymx(&[&path]);
+    assert!(
+        nested_tag.0.status.success(),
+        "stderr: {}",
+        stderr(&nested_tag.0)
+    );
+    assert_eq!(stdout(&nested_tag.0), "text<a>1</a>");
+
+    dir.write("main.yml", "main: \"<a>\"\n");
+    let ordinary_string = ymx(&[&path]);
+    assert!(
+        ordinary_string.0.status.success(),
+        "stderr: {}",
+        stderr(&ordinary_string.0)
+    );
+    assert_eq!(stdout(&ordinary_string.0), "\"<a>\"");
+}
+
+#[test]
+fn explicit_json_and_yml_formats_keep_literal_tags_structured() {
+    let dir = TempDir::new();
+    dir.write("main.yml", "main:\n  <a>: 1\n");
+    let path = dir.path().join("main.yml").to_string_lossy().to_string();
+
+    let json = ymx(&["-f", "json", &path]);
+    assert!(json.0.status.success(), "stderr: {}", stderr(&json.0));
+    let json_value: serde_json::Value =
+        serde_json::from_slice(&json.0.stdout).expect("explicit JSON output");
+    assert_eq!(
+        json_value,
+        serde_json::json!({"from": "<a>", "children": 1})
+    );
+
+    let yml = ymx(&["-f", "yml", &path]);
+    assert!(yml.0.status.success(), "stderr: {}", stderr(&yml.0));
+    let documents = YamlLoader::load_from_str(&stdout(&yml.0)).expect("explicit YAML output");
+    let Yaml::Hash(fields) = &documents[0] else {
+        panic!("tagged YAML output should remain a mapping");
+    };
+    assert_eq!(
+        fields.get(&Yaml::String("from".into())),
+        Some(&Yaml::String("<a>".into()))
+    );
+    assert_eq!(
+        fields.get(&Yaml::String("children".into())),
+        Some(&Yaml::Integer(1))
+    );
 }
 
 #[test]
@@ -439,6 +523,10 @@ fn help_flag_exits_zero() {
         assert!(
             stdout.contains("json, yml, pdf, diagnostics"),
             "{arg}: must list the supported compile output formats"
+        );
+        assert!(
+            stdout.contains("HTML for explicit tags"),
+            "{arg}: must explain automatic HTML output for explicit tags"
         );
         assert!(
             stdout.contains("already the default for JSON"),
@@ -674,6 +762,29 @@ fn code_only_json() {
     let out = ymx(&["-c", "{\"main\": \"${1 + 1}\"}"]);
     assert_eq!(out.0.status.code(), Some(0), "exit 0: {}", stderr(&out.0));
     assert_eq!(stdout(&out.0), "2");
+}
+
+#[test]
+fn inline_code_auto_format_distinguishes_explicit_tags_from_objects() {
+    let tagged = ymx(&["-c", r#"{main:{"<a>":1}}"#]);
+    assert_eq!(
+        tagged.0.status.code(),
+        Some(0),
+        "inline HTML exit 0: {}",
+        stderr(&tagged.0)
+    );
+    assert_eq!(stdout(&tagged.0), "<a>1</a>");
+
+    let object = ymx(&["-c", r#"{main:{"a":1}}"#]);
+    assert_eq!(
+        object.0.status.code(),
+        Some(0),
+        "inline JSON exit 0: {}",
+        stderr(&object.0)
+    );
+    let json: serde_json::Value =
+        serde_json::from_slice(&object.0.stdout).expect("inline object should emit JSON");
+    assert_eq!(json, serde_json::json!({"a": 1}));
 }
 
 #[test]

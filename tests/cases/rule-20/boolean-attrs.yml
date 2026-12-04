@@ -1,16 +1,8 @@
 _test:
-  disabled_true:
-    format: html
-    result: "<input disabled>"
-  disabled_false:
-    format: html
-    result: "<input>"
-  checked_true:
-    format: html
-    result: "<input checked>"
-  readonly_true:
-    format: html
-    result: "<input readonly>"
+  disabled_true: "<input disabled>"
+  disabled_false: "<input>"
+  checked_true: "<input checked>"
+  readonly_true: "<input readonly>"
 
 disabled_true:
   from: <input>

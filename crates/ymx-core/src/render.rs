@@ -139,6 +139,28 @@ fn literal_tag_name(raw_tag: &str) -> Option<&str> {
         .filter(|name| !name.is_empty())
 }
 
+/// Render `value` as HTML when it contains explicit literal tag syntax.
+///
+/// Explicit syntax is a `<name>` mapping key or a `from` string with the exact
+/// form `<name>`. Bare keys and arbitrary string contents do not trigger HTML
+/// rendering.
+pub fn render_html_if_explicit(value: &Value) -> Option<String> {
+    contains_explicit_literal_tag(value).then(|| DefaultHtmlRenderer.render_html(value))
+}
+
+fn contains_explicit_literal_tag(value: &Value) -> bool {
+    match value {
+        Value::Array(values) => values.iter().any(contains_explicit_literal_tag),
+        Value::Object(map) => map.iter().any(|(key, value)| {
+            literal_tag_name(key).is_some()
+                || (key == "from"
+                    && matches!(value, Value::String(tag) if literal_tag_name(tag).is_some()))
+                || contains_explicit_literal_tag(value)
+        }),
+        _ => false,
+    }
+}
+
 /// Render a scalar value as HTML-escaped text content.
 fn render_scalar(v: &Value) -> String {
     let text = match v {
@@ -658,6 +680,63 @@ mod tests {
         map.insert("from".into(), Value::string("<p>"));
         map.insert("children".into(), Value::string("hi"));
         assert_eq!(render_tag(&map), "<p>hi</p>");
+    }
+
+    #[test]
+    fn render_html_if_explicit_detects_literal_key() {
+        let mut map = IndexMap::new();
+        map.insert("<p>".into(), Value::string("hi"));
+        assert_eq!(
+            render_html_if_explicit(&Value::Object(map)),
+            Some("<p>hi</p>".into())
+        );
+    }
+
+    #[test]
+    fn render_html_if_explicit_detects_literal_from() {
+        let mut map = IndexMap::new();
+        map.insert("from".into(), Value::string("<p>"));
+        map.insert("children".into(), Value::string("hi"));
+        assert_eq!(
+            render_html_if_explicit(&Value::Object(map)),
+            Some("<p>hi</p>".into())
+        );
+    }
+
+    #[test]
+    fn render_html_if_explicit_detects_nested_literal_syntax() {
+        let mut nested = IndexMap::new();
+        nested.insert("<span>".into(), Value::string("nested"));
+        let value = Value::array(vec![Value::object(IndexMap::from([(
+            "content".into(),
+            Value::Object(nested),
+        )]))]);
+        assert_eq!(
+            render_html_if_explicit(&value),
+            Some("<span>nested</span>".into())
+        );
+    }
+
+    #[test]
+    fn render_html_if_explicit_ignores_bare_keys() {
+        let mut map = IndexMap::new();
+        map.insert("p".into(), Value::string("content"));
+        assert_eq!(render_html_if_explicit(&Value::Object(map)), None);
+    }
+
+    #[test]
+    fn render_html_if_explicit_ignores_unresolved_from() {
+        let mut map = IndexMap::new();
+        map.insert("from".into(), Value::string("missing_component"));
+        map.insert("children".into(), Value::string("content"));
+        assert_eq!(render_html_if_explicit(&Value::Object(map)), None);
+    }
+
+    #[test]
+    fn render_html_if_explicit_ignores_html_in_string_contents() {
+        let mut map = IndexMap::new();
+        map.insert("content".into(), Value::string("<p>not explicit</p>"));
+        assert_eq!(render_html_if_explicit(&Value::Object(map)), None);
     }
 
     #[test]

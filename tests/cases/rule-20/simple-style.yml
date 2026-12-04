@@ -1,10 +1,6 @@
 _test:
-  string_style:
-    format: html
-    result: "<div style=\"color: red\">text</div>"
-  object_style:
-    format: html
-    result: "<div style=\"color: red; margin: 0 auto\">text</div>"
+  string_style: "<div style=\"color: red\">text</div>"
+  object_style: "<div style=\"color: red; margin: 0 auto\">text</div>"
 
 string_style:
   <div>: text

@@ -26,9 +26,11 @@ components from other YAML files. Imported components become available in the
 importing file's namespace, and transitively re-exported imports are available
 to callers of the importing file.
 
-The compiler applies rules 1\\(en22 of the YMX language. By default, the output
-is a JSON-encoded value (an object, array, string, number, bool, or null);
-\fB--format\fR can select JSON, YAML, PDF, or diagnostics output.
+The compiler applies rules 1\\(en22 of the YMX language. When neither a
+\fB--format\fR flag nor an entry-file \fB_ymx.format\fR is set, explicit
+literal HTML tags are rendered as HTML; values without such tags are emitted
+as JSON. The \fB--format\fR flag can select JSON, YAML, PDF, or diagnostics
+output.
 
 .SH "MULTI-FILE PROJECTS"
 
@@ -204,11 +206,14 @@ namespace. Regular components remain namespaced. Mutually exclusive with
 \fB--plain\fR. Overrides \fB_ymx.plain\fR in the entry file.
 .TP
 .B -f, --format <json|yml|pdf|diagnostics>
-Output format. \fBjson\fR (default) emits the compiled value as pretty JSON.
+Output format. \fBjson\fR emits the compiled value as pretty JSON.
 \fByml\fR emits YAML while preserving object insertion order and native scalar
 types. \fBpdf\fR renders the value through the internal HTML renderer and
 converts it to PDF. \fBdiagnostics\fR emits no output on success; diagnostics
-are written to stderr on failure.
+are written to stderr on failure. Without a CLI format or entry-file
+\fB_ymx.format\fR, explicit literal HTML tags are rendered as HTML and all
+other values are emitted as JSON. Use \fB-f json\fR or \fB-f yml\fR to force
+structured output for tagged values.
 .TP
 .B --pretty
 Request pretty-printed JSON output. JSON is already pretty-printed by default,

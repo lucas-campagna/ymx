@@ -69,7 +69,7 @@ Status legend: `planned` -> `in-progress` -> `done` (or `blocked`).
 | 1.46 | `planned` | IPC shell command template args | ymx-lib | [1.46-shell-template-args.md](1.46-shell-template-args.md) | 1.43 |
 | 1.47 | `planned` | IPC commons lookup with `from` | `from: <name>` in `_use` IPC declarations inherits from `~/.config/ymx/commons.yml` | — |
 | 1.48 | `done` | Static linter (ymx-lint + CLI lint mode) | ymx-lint, ymx-config, ymx-cli | [1.48-lint-crate.md](1.48-lint-crate.md) | 1.45 |
-| 1.49 | `in-progress` | Explicit HTML tags | ymx-core, tests/, (docs) | [1.49-explicit-html-tags.md](1.49-explicit-html-tags.md) | 1.35, 1.44 |
+| 1.49 | `in-progress` | Explicit HTML tags | ymx-core, ymx-config, ymx-cli, tests/, (docs) | [1.49-explicit-html-tags.md](1.49-explicit-html-tags.md) | 1.35, 1.44 |
 
 ## v2 milestones
 

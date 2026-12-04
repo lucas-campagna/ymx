@@ -1,13 +1,7 @@
 _test:
-  class_string:
-    format: html
-    result: "<div class=\"a b c\">text</div>"
-  class_array:
-    format: html
-    result: "<div class=\"a b c\">text</div>"
-  class_object:
-    format: html
-    result: "<div class=\"active visible\">text</div>"
+  class_string: "<div class=\"a b c\">text</div>"
+  class_array: "<div class=\"a b c\">text</div>"
+  class_object: "<div class=\"active visible\">text</div>"
 
 class_string:
   <div>: text

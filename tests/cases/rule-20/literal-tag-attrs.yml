@@ -9,6 +9,4 @@ tag_with_attrs:
   children: Hello
 
 _test:
-  tag_with_attrs:
-    format: html
-    result: '<div id="app" class="container main" style="color: red">Hello</div>'
+  tag_with_attrs: '<div id="app" class="container main" style="color: red">Hello</div>'
